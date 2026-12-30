@@ -5,6 +5,7 @@
  */
 
 import { arc, circle, dot, inked, line, poly, type Prim } from './geometry'
+import { graphicEntries, type GraphicEntry } from './graphics'
 import * as g from './glyphs'
 import { page, type Citation } from './sources'
 
@@ -24,6 +25,7 @@ export const CATEGORIES = {
   aviation: 'Aviation',
   specialist: 'Flame, engineer and radar',
   fortification: 'Fortifications',
+  graphic: 'Lines and areas',
 } as const
 export type Category = keyof typeof CATEGORIES
 
@@ -40,7 +42,7 @@ export interface CatalogEntry {
   readonly code: string
   readonly name: string
   readonly nameRu: string
-  readonly category: Category
+  readonly category: Exclude<Category, 'graphic'>
   /** The colour the source prints a Russian symbol in: red for combined arms, black for most supporting arms. */
   readonly ink: 'red' | 'black'
   readonly sources: readonly Citation[]
@@ -62,7 +64,7 @@ type Extra = Partial<Pick<CatalogEntry, 'examples' | 'convention' | 'heading' | 
 /** English name, then Russian. */
 type Names = readonly [string, string]
 
-const entry = (category: Category, ink: 'red' | 'black', p: number | readonly number[], code: string, [name, nameRu]: Names, draw: (o: DrawOptions) => Prim[], extra: Extra = {}): CatalogEntry => ({
+const entry = (category: CatalogEntry['category'], ink: 'red' | 'black', p: number | readonly number[], code: string, [name, nameRu]: Names, draw: (o: DrawOptions) => Prim[], extra: Extra = {}): CatalogEntry => ({
   code: `modern:${code}`, name, nameRu, category, ink, sources: (typeof p === 'number' ? [p] : p).map(page), draw, ...extra,
 })
 
@@ -81,7 +83,7 @@ const spGun = (ticks: readonly number[], dashes: readonly [number, number] = [-6
 const spMortar = (size: 0 | 1 | 2): Prim[] => [...g.diamond(), ...g.place(g.mortar(size), 0.5, size === 0 ? 3 : -1)]
 const tall = (): Prim[] => g.upright(g.diamond())
 
-export const CATALOG: readonly CatalogEntry[] = [
+const points: readonly CatalogEntry[] = [
   post('red', 391, 'front', ['Command post of a front, fleet, branch of arms, military district, air force zone or air defense zone', 'Командный пункт фронта, флота, военного округа'], g.pennant, { x: 14, width: 22 }),
   post('red', 391, 'army', ['Command post of an army, air force and air defense army, flotilla or cosmodrome', 'Командный пункт армии, флотилии'], () => g.flag(g.RECT, ...g.armyBars()), { x: 20, width: 34 }),
   post('red', 391, 'corps', ['Command post of a corps, air defense corps, squadron or naval base', 'Командный пункт корпуса, эскадры, военно-морской базы'], () => g.flag(g.RECT, ...g.corpsBars()), { x: 20, width: 28 }),
@@ -191,7 +193,9 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry('fortification', 'black', 401, 'observation-post', ['Observation post', 'Наблюдательный пункт'], () => [poly([[-11, -9.5], [11, -9.5], [11, 9.5], [-11, 9.5]], true), poly([[-11, 9.5], [0, -9.5], [11, 9.5]], false)]),
 ]
 
-const BY_CODE = new Map(CATALOG.map((e) => [e.code, e]))
+export const CATALOG: readonly (CatalogEntry | GraphicEntry)[] = [...points, ...graphicEntries]
+
+const BY_CODE = new Map(points.map((e) => [e.code, e]))
 
 /** A catalog entry with the subunit its code names, if any. */
 export interface Parsed<T> {

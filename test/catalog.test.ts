@@ -24,6 +24,7 @@ describe('catalog', () => {
 
   it('draws every symbol, with every subunit it allows, in finite numbers', () => {
     for (const e of CATALOG) {
+      if (e.category === 'graphic') continue
       for (const code of [e.code, ...(e.nose === undefined ? [] : SUBUNITS.map((s) => `${e.code}:${s}`))]) {
         const s = new Symbol(code)
         expect(s.isValid(), code).toBe(true)
@@ -36,6 +37,7 @@ describe('catalog', () => {
   it('draws no two symbols alike', () => {
     const seen = new Map<string, string>()
     for (const e of CATALOG) {
+      if (e.category === 'graphic') continue
       const svg = new Symbol(e.code).asSVG()
       expect(seen.get(svg), e.code).toBeUndefined()
       seen.set(svg, e.code)

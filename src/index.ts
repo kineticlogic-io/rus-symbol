@@ -16,3 +16,7 @@ export { SOURCES } from './sources'
 export type { Citation, SourceId } from './sources'
 
 export { version } from '../package.json'
+export { Graphic } from './graphic'
+export type { GraphicOptions } from './graphic'
+export type { GraphicEntry } from './graphics'
+export type { Point } from './geometry'

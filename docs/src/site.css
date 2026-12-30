@@ -273,3 +273,14 @@ body { min-height: 100vh; }
 .leader-stage { flex: 0 0 auto; }
 .stage { padding: var(--space-lg); }
 .busy .variant code { color: var(--map-night); }
+
+.graphic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap: var(--space-lg); }
+.graphic-grid figure { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.graphic-paper { display: grid; place-items: center; height: 165px; background: var(--map-paper); border-radius: var(--radius-md); }
+.graphic-paper img { max-width: 95%; max-height: 155px; }
+.graphic-grid figcaption { margin-top: var(--space-sm); font-size: 14px; }
+.graphic-grid code { white-space: normal; }
+.battle-plan { width: 100%; background: var(--map-paper); fill: var(--map-night); }
+.plan-wood { fill: var(--map-wood); }
+.plan-road, .plan-river { fill: none; stroke: var(--map-night); stroke-width: 3; opacity: 0.25; }
+.plan-river { stroke-width: 10; }

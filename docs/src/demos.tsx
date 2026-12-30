@@ -1,6 +1,7 @@
 // The guide's live examples, by the name a page's `data-demo` slot gives. Each draws with this
 // checkout's own `src/`, so the guide always shows what the library ships. The Code tab shows each
 // example's function with the data and helpers it uses.
+import { Graphics, BattlePlan } from './Graphics'
 import { Fragment, useEffect, useMemo, useState, type ComponentType } from 'react'
 import { Button, DataTable, Input, Label, SegmentedControl, Slider, type DataTableColumn } from '@kineticlogic/staresdk'
 import { MapView } from '@kineticlogic/staresdk/map-view'
@@ -102,7 +103,7 @@ function SymbolButton({ entry }: { entry: CatalogEntry }) {
 }
 
 function SymbolGrid({ category }: { category: Category }) {
-  return <div className="sym-grid">{CATALOG.filter((e) => e.category === category).map((e) => <SymbolButton key={e.code} entry={e} />)}</div>
+  return <div className="sym-grid">{CATALOG.filter(e => e.category !== 'graphic').filter(e => e.category === category).map((e) => <SymbolButton key={e.code} entry={e} />)}</div>
 }
 
 function CommandPosts() { return <SymbolGrid category="command-post" /> }
@@ -281,11 +282,13 @@ function Conventions() {
     { key: 'code', header: 'Code', width: 210, render: (e) => <code>{e.code}</code>, sortValue: (e) => e.code },
     { key: 'convention', header: 'Note', render: (e) => <span className="muted">{e.convention}</span> },
   ]
-  return <DataTable aria-label="Symbols with notes" columns={columns} rows={CATALOG.filter((e) => e.convention)} rowKey={(e) => e.code} onRowClick={(e) => select(e.code)} />
+  return <DataTable aria-label="Symbols with notes" columns={columns} rows={CATALOG.filter(e => e.category !== 'graphic').filter(e => e.convention)} rowKey={(e) => e.code} onRowClick={(e) => select(e.code)} />
 }
 
 export const DEMOS: Record<string, ComponentType> = {
   battlemap: BattleMap,
+  graphics: Graphics,
+  plan: BattlePlan,
   firstsymbol: FirstSymbol,
   icon: IconDemo,
   commandposts: CommandPosts,

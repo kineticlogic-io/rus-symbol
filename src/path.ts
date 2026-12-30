@@ -79,7 +79,8 @@ export const local = (at: Station, along: number, out: number): Point =>
 export function slice(line: Path, from: number, to: number): Point[] {
   const [a, b] = [Math.max(0, from), Math.min(line.length, to)]
   if (b <= a) return []
-  const inner = line.pts.filter((_, i) => (line.at[i] as number) > a && (line.at[i] as number) < b)
+  const first = segment(line, a)
+  const inner = line.pts.slice(line.at[first] === a ? first + 1 : first, segment(line, b))
   return [station(line, a).p, ...inner, station(line, b).p]
 }
 
@@ -101,7 +102,7 @@ export const spread = (length: number, step: number): number => Math.max(step, l
 export type Span = readonly [number, number]
 
 /** The stretches of a line of this length that lie outside the gaps. */
-export function outside(length: number, gaps: readonly Span[]): Span[] {
+function outside(length: number, gaps: readonly Span[]): Span[] {
   const out: Span[] = []
   let from = 0
   for (const [a, b] of [...gaps].sort((x, y) => x[0] - y[0])) {

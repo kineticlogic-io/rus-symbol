@@ -18,6 +18,8 @@ export const PAGES: GuidePage[] = [
   { file: 'artillery-and-air-defence.html', title: 'Artillery and air defence', group: 'Symbols' },
   { file: 'aviation-and-specialists.html', title: 'Aviation and specialists', group: 'Symbols' },
   { file: 'fortifications.html', title: 'Fortifications', group: 'Symbols' },
+  { file: 'graphics.html', title: 'Lines and areas', group: 'Symbols' },
+  { file: 'battle-plan.html', title: 'Alder Ford', group: 'Symbols' },
   { file: 'headings-and-labels.html', title: 'Headings and labels', group: 'Using symbols' },
   { file: 'converter.html', title: 'Converter', group: 'Using symbols' },
   { file: 'playground.html', title: 'Playground', group: 'Using symbols' },

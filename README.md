@@ -18,7 +18,7 @@ and has a playground for the options. Run `npm run docs:dev` to read it.
 
 ## Summary
 
-- **98 symbols** from the appendix of *The Russian Way of War* (Grau and Bartles, 2016): command
+- **98 point symbols** from the appendix of *The Russian Way of War* (Grau and Bartles, 2016): command
   posts, infantry weapons, vehicles, artillery, air defence, aviation, flame, engineer and radar
   equipment, and fortifications
 - Platoon, company and battalion marks on every vehicle that can carry them
@@ -30,8 +30,7 @@ and has a playground for the options. Run `npm run docs:dev` to read it.
 - SVG, Canvas or a data URL, with the anchor and size that map icon layers need
 - No dependencies
 
-This release draws point symbols. Lines and areas, such as boundaries, defensive positions and
-barrages, are listed in [SOURCES.md](SOURCES.md) and are not drawn yet.
+Use `Graphic` for the 51 lines and areas on pp. 396–400. See [Graphic codes](#graphic-codes).
 
 ## How Russian symbols work
 
@@ -129,6 +128,103 @@ L.marker([lat, lon], { icon: L.icon({ iconUrl: s.toDataURL(), iconSize: [width, 
 ```
 
 deck.gl's `IconLayer` takes the same values as `url`, `width`, `height`, `anchorX` and `anchorY`.
+
+## Lines and areas
+
+```ts
+import { Graphic } from '@kineticlogic/rus-symbol'
+
+const objective = new Graphic('modern:objective:subsequent:battalion',
+  [[180, 210], [176, 135], [180, 60]],
+  { symbols: ['modern:ifv'], designation: '2 мсб' })
+const { x, y } = objective.getAnchor()
+// Position this image at (180 - x, 210 - y) in screen pixels.
+const svg = objective.asSVG()
+```
+
+Project positions to screen pixels (x right, y down) and construct a new graphic after each view
+change. The first point anchors the image. Only the route changes with map scale. The same methods
+as `Symbol` are available, including `setOptions`, `asCanvas`, `getMetadata` and `isValid`.
+Unknown codes, insufficient or repeated points, non-finite coordinates and collinear areas produce
+an invalid drawing with a question mark. Supply each point once. Areas close automatically.
+
+Use the shared `DrawingOptions` above (size, strokeWidth, side, colorMode, color, outlineWidth,
+outlineColor, designation, time and fontFamily). The label uses the plate's italic serif face.
+Use `designation` over `time` for a two-line caption, or either alone. A graphic on the enemy
+side uses blue throughout in the default palette. Graphic-specific options follow.
+
+| Option | Meaning |
+|---|---|
+| `flip` | Swap the enemy side from left to right along the route. Arrows pointing along a path still end at its last point. |
+| `symbols` | Array of point codes. Supply one to repeat it, or give one per position in point order. Missing slots repeat the first. Unknown codes fall back to the illustrated equipment. |
+| `inscription` | Lettering on a flag placed with `symbols` in an occupied area. |
+| `numbers` | Strings replacing the printed box, segment or barrage numbers in order. Defaults start at 1, or 101 for successive concentrations. |
+
+For firing battalions give ring centres. For other three-point minima give the perimeter in order.
+Allow space for labels and fixed-size equipment. For the brigade group supply two weapons, upper
+then lower. For a defense with tanks, on-order line, tank attack or deployment from tanks, the
+two glyphs sit near the ends. Objectives take optional vehicles. Append `:platoon`, `:company` or
+`:battalion` where the table permits ticks. Without a suffix the general attack has three ticks and
+objectives have none. For tube and MLRS boxes give the two ends of a centreline. Barrage rails
+follow the input line. For breakout trace the blue front. Start movement lines at the time label.
+
+### Graphic codes
+
+Filter `CATALOG` by `category === 'graphic'` for these entries. Point lookups stay point-only.
+
+| Code | Name | Page | Minimum points | Subunit ticks |
+|---|---|---|---|---|
+| `modern:boundary:brigade` | The boundary line between Brigades | 396 | 2 | no |
+| `modern:boundary:regiment` | The boundary line between Regiments | 396 | 2 | no |
+| `modern:boundary:battalion` | The boundary line between Battalions | 396 | 2 | no |
+| `modern:occupied` | Area occupied by a given unit | 396 | 3 | no |
+| `modern:occupied:future` | Area occupied by a given unit (dotted line indicating future location) | 396 | 3 | no |
+| `modern:occupied:air-defense` | Area occupied by a given unit (anti-aircraft missile battalion) | 396 | 3 | no |
+| `modern:firing-position:air-defense` | Air Defense Artillery in firing position | 396 | 3 | no |
+| `modern:firing-position:artillery` | Artillery in firing position (artillery battalion) | 396 | 3 | no |
+| `modern:firing-position:group` | Artillery in firing position (Brigade Artillery Group) | 396 | 3 | no |
+| `modern:landing` | Landing area for an air assault | 397 | 3 | no |
+| `modern:landing:planned` | Planned landing area for an air assault | 397 | 3 | no |
+| `modern:defense` | Subunits in the defense | 397 | 2 | no |
+| `modern:defense:tanks` | Subunits in the defense (tanks) | 397 | 2 | no |
+| `modern:firing-line` | On Order Firing lines (lines of counterattack) | 397 | 2 | no |
+| `modern:firing-line:reserve` | On Order Firing lines (antitank reserve of a brigade) | 397 | 2 | no |
+| `modern:firing-line:antitank` | On Order Firing lines (antitank platoon) | 397 | 2 | no |
+| `modern:repelled` | Repelled attack | 397 | 2 | no |
+| `modern:withdrawal` | Withdrawal | 397 | 2 | no |
+| `modern:fronts` | Opposing fronts | 397 | 2 | no |
+| `modern:field-of-fire` | Boundary of a field of fire | 397 | 2 | no |
+| `modern:field-of-fire:additional` | Additional boundary of a field of fire | 397 | 2 | no |
+| `modern:range:antitank` | Ranges of Fire (antitank weapons) | 398 | 2 | no |
+| `modern:range:tanks` | Ranges of Fire (tanks) | 398 | 2 | no |
+| `modern:range:bmp` | Ranges of Fire (BMPs) | 398 | 2 | no |
+| `modern:range:small-arms` | Ranges of Fire (small arms) | 398 | 2 | no |
+| `modern:concentrated:unit` | Concentrated Area of Fire (non artillery unit) | 398 | 2 | no |
+| `modern:grenade-line` | Firing Lines for a Grenade Subunit | 398 | 2 | no |
+| `modern:concentrated:tube` | Concentrated Fire Area (tube artillery) | 398 | 2 | no |
+| `modern:concentrated:mlrs` | Concentrated Fire Area (MLRS artillery) | 398 | 2 | no |
+| `modern:successive` | Successive Concentrations of Fire | 398 | 2 | no |
+| `modern:barrage` | Standing Barrage Fire | 398 | 2 | no |
+| `modern:barrage:deep` | Deep Standing Barrage | 398 | 2 | no |
+| `modern:barrage:moving` | Double Moving Barrage | 398 | 2 | no |
+| `modern:concentrated:artillery` | Concentrated fire area (artillery unit) | 398 | 3 | no |
+| `modern:attack-line` | Lines of Attack (general) | 399 | 2 | yes |
+| `modern:attack-line:tank` | Lines of Attack (tank battalion) | 399 | 2 | no |
+| `modern:objective:immediate` | Immediate Objective | 399 | 2 | yes |
+| `modern:objective:subsequent` | Subsequent Objective | 399 | 2 | yes |
+| `modern:direction:further` | Direction of Further Attack | 399 | 2 | no |
+| `modern:direction:attack` | Direction of Attack or Counterattack of a Unit or Subunit | 399 | 2 | no |
+| `modern:breakout` | Area of a Breakout | 399 | 2 | no |
+| `modern:starting-line` | The Starting Line, Starting Line for an Assault, Line of Regulation | 399 | 2 | no |
+| `modern:deployment:platoon` | Lines of Deployment (platoon columns) | 399 | 2 | no |
+| `modern:deployment:company` | Lines of Deployment (company columns) | 399 | 2 | no |
+| `modern:deployment:battalion` | Lines of Deployment (battalion columns) | 399 | 2 | no |
+| `modern:deployment:dismounted` | Lines of Deployment (dismounted motorized rifle troops) | 399 | 2 | no |
+| `modern:deployment:riders` | Lines of Deployment (troops dismounted from tanks) | 399 | 2 | no |
+| `modern:movement:single` | Description of Movement and Time (8.00) | 400 | 2 | no |
+| `modern:movement:double` | Description of Movement and Time (10.00) | 400 | 2 | no |
+| `modern:movement:dots` | Description of Movement and Time (12.00) | 400 | 2 | no |
+| `modern:movement:crosses` | Description of Movement and Time (19.00) | 400 | 2 | no |
 
 ## Sources
 

@@ -150,7 +150,7 @@ export abstract class Drawing<O extends DrawingOptions> {
     return num(this.options.size, 40, 1) / TANK_LENGTH
   }
 
-  private inkColor(ink: Ink | undefined): string {
+  protected inkColor(ink: Ink | undefined): string {
     const { color, colorMode, side } = this.options
     if (color) return attr(color)
     const p = PALETTES[colorMode ?? 'dark']

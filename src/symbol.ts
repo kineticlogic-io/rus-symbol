@@ -47,7 +47,7 @@ function march(nose: number, subunit: Subunit): Prim[] {
 }
 
 /** The circle drawn round a symbol in firing position: its centre and radius. */
-export function ringOf(prims: readonly Prim[]): { centre: Point; r: number } {
+function ringOf(prims: readonly Prim[]): { centre: Point; r: number } {
   const b = bbox(prims, 0)
   const [hw, hh] = [(b.x1 - b.x0) / 2, (b.y1 - b.y0) / 2]
   return { centre: [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2], r: Math.max(hw, hh, Math.hypot(hw, hh) * 0.85) + 5 }
