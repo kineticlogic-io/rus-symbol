@@ -31,7 +31,7 @@ export type Category = keyof typeof CATEGORIES
 export const BRANCHES = { М: 'Motorized rifle', Т: 'Tank', А: 'Artillery', З: 'Air defense', Д: 'Airborne' } as const
 export type Branch = keyof typeof BRANCHES
 
-interface DrawOptions {
+export interface DrawOptions {
   readonly inscription?: string
   readonly branch?: Branch
 }
@@ -193,23 +193,36 @@ export const CATALOG: readonly CatalogEntry[] = [
 
 const BY_CODE = new Map(CATALOG.map((e) => [e.code, e]))
 
-export interface ParsedCode {
-  readonly entry: CatalogEntry
+/** A catalog entry with the subunit its code names, if any. */
+export interface Parsed<T> {
+  readonly entry: T
   readonly subunit: Subunit | null
 }
+export type ParsedCode = Parsed<CatalogEntry>
 
 const isSubunit = (s: string): s is Subunit => (SUBUNITS as readonly string[]).includes(s)
 
-/** Reads a symbol code; `null` when it names nothing the library draws. Case is ignored. */
-export function parseCode(code: string): ParsedCode | null {
+/** Reads a code against a catalog: an exact entry, or an entry that takes a subunit, followed by one. */
+export function readCode<T>(code: string, byCode: ReadonlyMap<string, T>, takesSubunit: (entry: T) => boolean): Parsed<T> | null {
   const c = code.trim().toLowerCase()
-  const exact = BY_CODE.get(c)
+  const exact = byCode.get(c)
   if (exact) return { entry: exact, subunit: null }
   const cut = c.lastIndexOf(':')
   const last = c.slice(cut + 1)
-  const base = BY_CODE.get(c.slice(0, Math.max(0, cut)))
-  return base?.nose !== undefined && isSubunit(last) ? { entry: base, subunit: last } : null
+  const base = byCode.get(c.slice(0, Math.max(0, cut)))
+  return base && takesSubunit(base) && isSubunit(last) ? { entry: base, subunit: last } : null
 }
+
+/** Reads a symbol code; `null` when it names nothing the library draws. Case is ignored. */
+export const parseCode = (code: string): ParsedCode | null => readCode(code, BY_CODE, (e) => e.nose !== undefined)
 
 /** The catalog entry a code draws, ignoring its subunit. */
 export const findEntry = (code: string): CatalogEntry | undefined => parseCode(code)?.entry
+
+const SUBUNIT_RU: Readonly<Record<Subunit, string>> = { platoon: 'взвод', company: 'рота', battalion: 'батальон' }
+
+/** The code and names of an entry, with its subunit. */
+export function named(entry: Pick<CatalogEntry, 'code' | 'name' | 'nameRu'>, unit: Subunit | null): { code: string; name: string; nameRu: string } {
+  if (!unit) return { code: entry.code, name: entry.name, nameRu: entry.nameRu }
+  return { code: `${entry.code}:${unit}`, name: `${entry.name}, ${unit}`, nameRu: `${entry.nameRu}, ${SUBUNIT_RU[unit]}` }
+}

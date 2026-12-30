@@ -12,7 +12,7 @@
  */
 
 import { parseCode, type Subunit } from './catalog'
-import type { Side } from './symbol'
+import type { Side } from './render'
 
 export interface ConvertOptions {
   /**

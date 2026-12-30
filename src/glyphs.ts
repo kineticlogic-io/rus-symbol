@@ -5,6 +5,7 @@
  */
 
 import { arc, circle, dot, head, inked, line, place, poly, rotate, text, type Point, type Prim } from './geometry'
+import { smooth } from './path'
 
 /* Vehicle bodies */
 
@@ -96,7 +97,8 @@ export const flamethrower = (heavy: boolean): Prim[] => [
 const HUB = -14
 const blades = (dx: number, dy: number): Prim[] => [line(-dx, HUB - dy, dx, HUB + dy), line(-dx, HUB + dy, dx, HUB - dy)]
 const mast = (from = HUB, to = 18): Prim => line(0, from, 0, to)
-const arrowTo = (x0: number, y0: number, x1: number, y1: number, len = 8): Prim[] => {
+/** An arrow from one point to another; `len` is the length of its head. */
+export const arrowTo = (x0: number, y0: number, x1: number, y1: number, len = 8): Prim[] => {
   const a = Math.atan2(y1 - y0, x1 - x0)
   return [line(x0, y0, x1 - len * 0.7 * Math.cos(a), y1 - len * 0.7 * Math.sin(a)), head(x1, y1, (a * 180) / Math.PI, len)]
 }
@@ -187,18 +189,6 @@ export const triangleTab = (): Prim[] => [staff(), poly([[0, TOP], [44, TOP], [2
 
 /** The wavy pennant of a front or fleet command post. */
 export function pennant(): Prim[] {
-  const smooth = (p: readonly Point[]): Point[] => {
-    const out: Point[] = []
-    for (let i = 0; i < p.length - 1; i++) {
-      const [a, b, c, d] = [p[i - 1] ?? p[i], p[i], p[i + 1], p[i + 2] ?? p[i + 1]] as [Point, Point, Point, Point]
-      for (let s = 0; s < 8; s++) {
-        const t = s / 8
-        const f = (k: 0 | 1): number => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t ** 3)
-        out.push([f(0), f(1)])
-      }
-    }
-    return [...out, p[p.length - 1] as Point]
-  }
   const upper: Point[] = [[0, -44], [5, -40.6], [12, -41], [24, -37], [32, -36], [40, -31.5]]
   const lower: Point[] = [[40, -31.5], [28, -31.2], [22, -28.2], [12, -28], [6, -24.4], [0, -24]]
   return [staff(), poly([...smooth(upper), ...smooth(lower).slice(1)], false)]
