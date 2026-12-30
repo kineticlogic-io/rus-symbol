@@ -26,13 +26,19 @@
 </table></div>
 </section>
 
+<section class="component" data-options="GraphicOptions">
+<h2>Graphic</h2>
+<p class="summary"><code>new Graphic(code, points, options?)</code> is one <a href="./graphics.html">line or area</a>. It has the same methods as <code>Symbol</code>.</p>
+<p><code>points</code> are screen pixels as <code>[x, y]</code>, with y down. Project them again and make a new graphic whenever the map moves. <code>getAnchor()</code> is where the first point sits in the image. A line takes at least two points and an area three, each given once; an area closes itself.</p>
+</section>
+
 <section class="component" data-options="ConvertOptions">
 <h2>from2525</h2>
 <p class="summary"><code>from2525(sidc, options?)</code> returns <code>{ code, side, exact }</code>, or <code>null</code> when there is no counterpart.</p>
 </section>
 
 <h2>Catalog</h2>
-<p><code>new Graphic(code, points, options)</code> takes screen pixels and the same styling and label options as a point symbol. See <a href="./graphics.html">lines and areas</a> and <a href="./battle-plan.html">Alder Ford</a>. Graphic entries have <code>category === "graphic"</code> and a <code>minPoints</code> value. Point lookups below exclude graphics.</p>
+<p>Graphics are the entries with <code>category === "graphic"</code>. The point lookups below leave them out.</p>
 <p><code>CATALOG</code> lists every symbol. <code>findEntry(code)</code> returns one entry, and <code>parseCode(code)</code> an entry with its subunit. <code>CATEGORIES</code>, <code>SUBUNITS</code> and <code>BRANCHES</code> list the values codes and options take. An entry with a <code>nose</code> takes a subunit, and one with a <code>heading</code> turns.</p>
 
 <h2>Palettes, sources and icons</h2>

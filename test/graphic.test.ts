@@ -91,6 +91,18 @@ describe('Graphic placement', () => {
     expect(svg).not.toContain('<script>')
     expect(svg).toContain('&lt;script')
   })
+  it('breaks the general line of attack in two places', () => {
+    const line: Point[] = [[0, 200], [0, 0]]
+    expect(paths(new Graphic('modern:attack-line', line).asSVG())).toBe(paths(new Graphic('modern:movement:single', line).asSVG()) + 2 + SUBUNITS.length)
+  })
+  it('puts the general self-propelled gun in artillery positions by default', () => {
+    for (const code of ['modern:firing-position:artillery', 'modern:firing-position:group']) {
+      const shown = new Graphic(code, route).asSVG()
+      const second = code.endsWith('group') ? ['modern:mlrs'] : []
+      expect(new Graphic(code, route, { symbols: ['modern:sp-gun', ...second] }).asSVG()).toBe(shown)
+      expect(new Graphic(code, route, { symbols: ['modern:sp-gun:155', ...second] }).asSVG()).not.toBe(shown)
+    }
+  })
   it('bounds repetition on long lines', () => {
     for (const e of graphics.filter(e => e.minPoints === 2)) {
       const svg = new Graphic(e.code, [[0, 0], [1e9, 0]]).asSVG()

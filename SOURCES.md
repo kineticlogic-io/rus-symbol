@@ -69,7 +69,7 @@ screen dimensions are editorial. There are no ground distances or time intervals
   areas centre the symbol and label together, with a flag above its caption. The black outline
   follows the missile battalion example. For firing battalions, points locate ring centres.
   Tangents join the outside rings. The library centres the label on their convex hull and uses
-  the close-range missile and 155 mm self-propelled gun as visual matches. The brigade group
+  the close-range missile and the general self-propelled gun, which match the page. The brigade group
   stacks a gun and launcher around the caption. Its interrupted interior curve is approximate.
 - **397**. The plain defensive front has gaps at thirds. Rear depth scales with front length.
   Pairs of vehicles are centred 18% in from each end. Use the same on-order line for two BMPs,
@@ -82,7 +82,7 @@ screen dimensions are editorial. There are no ground distances or time intervals
   around the centroid. Leave enough space inside the perimeter.
 - **399**. The two plain mission arrows are objectives without ticks. A suffix requests one,
   two or three ticks using the column examples. The general attack defaults to the printed
-  battalion. Vehicles are optional on objectives. Breakout points follow the blue front, with
+  battalion, on a line broken into thirds. Vehicles are optional on objectives. Breakout points follow the blue front, with
   red flanks spreading from its middle half. The hachures are approximate.
 - **400**. In order of increasing printed time the lines are single, double, dotted alongside
   and crossed alongside. The faint marks at 12.00 are interpreted as dots. These names describe

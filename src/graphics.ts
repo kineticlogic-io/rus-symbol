@@ -1,11 +1,19 @@
+/**
+ * Every line and area the library draws: its code, names, page and drawing, in the order of the
+ * source. `catalog.ts` adds them to `CATALOG`.
+ */
+
 import type { CatalogEntry } from './catalog'
 import * as m from './marks'
 import { page } from './sources'
 
 export interface GraphicEntry extends Omit<CatalogEntry, 'category' | 'draw'> {
   readonly category: 'graphic'
+  /** Fewest points it draws from: 2 for a line, 3 for an area. */
   readonly minPoints: 2 | 3
+  /** Whether the code takes a `:platoon`, `:company` or `:battalion` suffix. */
   readonly ticks: boolean
+  /** Whether the drawing places its own label. Otherwise the label goes to its right. */
   readonly inside: boolean
   readonly draw: (p: m.Plot) => ReturnType<CatalogEntry['draw']>
 }
@@ -44,7 +52,7 @@ export const graphicEntries: readonly GraphicEntry[] = [
   entry(396, 'occupied:future', occupied + ' (dotted line indicating future location)', 'Будущий район расположения', p => m.occupied(p, [0.5, 6]), { ...area, note: 'The caption calls for dots but the example is solid. Short round strokes represent dots.' }),
   entry(396, 'occupied:air-defense', occupied + ' (anti-aircraft missile battalion)', 'Район зенитного ракетного дивизиона', p => m.occupied(p, []), { ...area, ...black }),
   entry(396, 'firing-position:air-defense', 'Air Defense Artillery in firing position', 'Зенитный ракетный дивизион на огневой позиции', p => m.batteries(p, 'sam:close'), battery),
-  entry(396, 'firing-position:artillery', 'Artillery in firing position (artillery battalion)', 'Артиллерийский дивизион на огневой позиции', p => m.batteries(p, 'sp-gun:155'), battery),
+  entry(396, 'firing-position:artillery', 'Artillery in firing position (artillery battalion)', 'Артиллерийский дивизион на огневой позиции', p => m.batteries(p, 'sp-gun'), battery),
   entry(396, 'firing-position:group', 'Artillery in firing position (Brigade Artillery Group)', 'Бригадная артиллерийская группа на огневой позиции', m.group, { ...area, ...black, note: 'The two weapons are stacked around a central label. The broken interior curve is approximate.' }),
   entry(397, 'landing', 'Landing area for an air assault', 'Район высадки десанта', p => m.occupied(p, [], true), landing),
   entry(397, 'landing:planned', 'Planned landing area for an air assault', 'Планируемый район высадки десанта', p => m.occupied(p, [9, 7], true), landing),
@@ -71,7 +79,7 @@ export const graphicEntries: readonly GraphicEntry[] = [
   entry(398, 'barrage:deep', 'Deep Standing Barrage', 'Глубокий неподвижный заградительный огонь', p => m.barrage(p, false), black),
   entry(398, 'barrage:moving', 'Double Moving Barrage', 'Двойной подвижный заградительный огонь', p => m.barrage(p, true), black),
   entry(398, 'concentrated:artillery', 'Concentrated fire area (artillery unit)', 'Участок сосредоточенного огня артиллерии', m.targets, { area: true, ...black, note: 'Five boxes use a fixed layout around the centroid. Allow room for them in the outline.' }),
-  entry(399, 'attack-line', 'Lines of Attack (general)', 'Рубеж атаки', p => m.task(p, 'attack', 3), { ticks: true, note: 'The default is the printed battalion. Other tick counts follow the column examples.' }),
+  entry(399, 'attack-line', 'Lines of Attack (general)', 'Рубеж атаки', p => m.task(p, 'attack', 3), { ticks: true, note: 'The default is the printed battalion. Other tick counts follow the column examples. Two gaps divide the line into thirds.' }),
   entry(399, 'attack-line:tank', 'Lines of Attack (tank battalion)', 'Рубеж атаки танкового батальона', p => m.task(p, 'tank', 3), ends),
   entry(399, 'objective:immediate', 'Immediate Objective', 'Ближайшая задача', p => m.task(p, 'immediate'), objective),
   entry(399, 'objective:subsequent', 'Subsequent Objective', 'Дальнейшая задача', p => m.task(p, 'subsequent'), objective),

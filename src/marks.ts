@@ -1,3 +1,8 @@
+/**
+ * The shapes of lines and areas. Each function takes a `Plot` and returns primitives in symbol
+ * units, with the route's first point at the origin.
+ */
+
 import { arc, bbox, circle, dot, head, inked, line, place, poly, serifText, type Point, type Prim } from './geometry'
 import type { GraphicOptions } from './graphic'
 import { centroid, hull, local, offset, path, slice, smooth, spread, station, strokes, type Path, type Span, type Station } from './path'
@@ -6,8 +11,11 @@ import { symbolBody } from './symbol'
 
 export interface Plot {
   points: Point[]
+  /** The smoothed line through `points`, closed for an area. */
   route: Path
+  /** Which side the enemy is on: 1 = left of travel, -1 = right. */
   side: number
+  /** Arrow ticks the code's subunit asks for, 0 when it has none. */
   ticks: number
   o: GraphicOptions
   label: Prim[]
@@ -20,6 +28,7 @@ const caps = (r: Path) => [cap(at(r, 0)), cap(at(r, 1))]
 const thin = (prims: Prim[]) => prims.map(p => ({ ...p, weight: 0.55 }))
 const cross = (s: Station, k: number) => [-k, k].map(y => join(local(s, -k, y), local(s, k, -y)))
 const gaps = (centres: number[], half: number): Span[] => centres.map(c => [c - half, c + half])
+const thirds = (r: Path) => gaps([r.length / 3, r.length * 2 / 3], 5)
 const count = (r: Path, step: number) => Math.max(1, Math.round(r.length / spread(r.length, step)))
 const series = (n: number, draw: (i: number) => Prim[]) => Array.from({ length: n }, (_, i) => draw(i)).flat()
 
@@ -70,7 +79,7 @@ export function group({ points, route, o, label }: Plot) {
   const b = bbox(strokes(route), 0)
   const top = (b.y0 + y) / 2
   const bottom = (b.y1 + y) / 2
-  const out = [...glyph(o, 0, 'sp-gun:155', [x, top]), ...glyph(o, 1, 'mlrs', [x, bottom]), ...centred(label, [x, y])]
+  const out = [...glyph(o, 0, 'sp-gun', [x, top]), ...glyph(o, 1, 'mlrs', [x, bottom]), ...centred(label, [x, y])]
   // Leave the centre strip clear for the designation and time.
   const gap = label.length ? 19 : 0
   for (const p of [route, path(smooth([[x, top + 10], [x + 9, top + 17], [x, bottom - 11]]))]) {
@@ -111,7 +120,7 @@ export function front(p: Plot, kind: 'defense' | 'tanks' | 'order' | 'reserve' |
   const defaults = { defense: [], tanks: ['tank', 'tank'], order: ['ifv', 'ifv'], reserve: ['atgm:vehicle', 'at-gun:vehicle'],
     antitank: ['at-gun:100', 'atgm:portable'], dismounted: [], riders: ['tank', 'tank'] }
   const { bodies, cuts } = vehicles(p, defaults[kind])
-  if (kind === 'defense') cuts.push(...gaps([r.length / 3, r.length * 2 / 3], 5))
+  if (kind === 'defense') cuts.push(...thirds(r))
   const out = [...bodies, ...strokes(r, defense || black ? [] : [9, 8], cuts)]
   if (!defense) out.push(...caps(r))
   if (defense || foot) {
@@ -243,6 +252,7 @@ export function task(p: Plot, kind: 'attack' | 'tank' | 'immediate' | 'subsequen
   const objective = kind === 'immediate' || kind === 'subsequent'
   const codes = kind === 'tank' ? ['tank', 'tank'] : objective && o.symbols?.length ? ['ifv', 'ifv'] : []
   const { bodies, cuts } = vehicles(p, codes)
+  if (kind === 'attack') cuts.push(...thirds(r))
   const dash = objective ? [8, 9] : columns ? [20, 6] : []
   const out = [...bodies, ...strokes(r, dash, cuts)]
   if (columns) out.push(...caps(r))
@@ -279,10 +289,13 @@ export function breakout({ route: r, side }: Plot) {
       const t = at(edge, i / 9)
       out.push(...thin([join(t.p, local(t, -2, sign * side * 6))]))
     }
-    for (let i = 0; i < 3; i++) {
-      const t = at(r, sign < 0 ? i / 10 : 1 - i / 10)
-      out.push(...inked('opponent', [join(t.p, local(t, 0, -side * 4))]))
-    }
+    // The flank ends in a short hook past the blue front.
+    const inner = at(edge, 1)
+    out.push(join(inner.p, local(inner, -3, sign * side * 8)))
+  }
+  for (const f of [0, 0.1, 0.2, 0.42, 0.58, 0.8, 0.9, 1]) {
+    const t = at(r, f)
+    out.push(...inked('opponent', [join(t.p, local(t, 0, -side * 4))]))
   }
   return out
 }

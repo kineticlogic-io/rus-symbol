@@ -1,6 +1,6 @@
 # 0004. Draw graphics from projected screen points
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-30
 - **Issue:** #3
 

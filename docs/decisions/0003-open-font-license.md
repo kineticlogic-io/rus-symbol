@@ -1,6 +1,6 @@
 # 0003. The Open Font License is allowed for the site's fonts
 
-- **Status:** proposed; merging this file accepts it
+- **Status:** accepted
 - **Date:** 2026-12-30
 - **Issue:** #1
 

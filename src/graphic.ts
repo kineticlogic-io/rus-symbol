@@ -1,3 +1,5 @@
+/** `Graphic`: a line or area drawn through projected map points. */
+
 import { CATALOG, named, readCode, SUBUNITS } from './catalog'
 import { bbox, type Ink, type Point, type Prim } from './geometry'
 import { hull, path, smooth } from './path'
@@ -5,9 +7,13 @@ import { Drawing, moved, placeholder, unitLabel, type DrawingOptions } from './r
 import type { GraphicEntry } from './graphics'
 
 export interface GraphicOptions extends DrawingOptions {
+  /** Puts the enemy on the right of the line, walking from the first point to the last. Default `false` (left). */
   flip?: boolean
+  /** Point symbol codes for the vehicles or weapons on it, in point order. One code repeats. Default: the equipment the source shows. */
   symbols?: readonly string[]
+  /** Labels replacing the printed box, segment or barrage numbers, in order. */
   numbers?: readonly string[]
+  /** Lettering on a command post flag placed with `symbols`. */
   inscription?: string
 }
 
