@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Getting started</title>
+</head>
+<body>
+<h1>Getting started</h1>
+<p class="lede">Install the package, draw a symbol, and place it on a map by its anchor.</p>
+
+<h2>Install</h2>
+<p>The package is not on npm yet. Until it is, install it from a checkout of the repository.</p>
+<pre><code>npm install
+npm run build
+npm install /path/to/rus-symbol   # in your own project</code></pre>
+
+<section class="component">
+<h2>Draw a first symbol</h2>
+<p class="summary">A symbol is a code and, optionally, an object of options.</p>
+<div class="example" data-demo="firstsymbol"></div>
+<p class="notes">The dot marks <code>getAnchor()</code>, the unit's position. Ticks and labels make the image larger without moving it.</p>
+</section>
+
+<h2>Put it on a map</h2>
+<p>Place the image so its anchor falls on the unit's position. In Leaflet:</p>
+<pre><code>const s = new Symbol('modern:tank:company', { direction: 90 })
+const { width, height } = s.getSize()
+const { x, y } = s.getAnchor()
+const icon = L.icon({ iconUrl: s.toDataURL(), iconSize: [width, height], iconAnchor: [x, y] })
+L.marker([lat, lon], { icon }).addTo(map)</code></pre>
+<p>deck.gl's <code>IconLayer</code> takes the same values as <code>url</code>, <code>width</code>, <code>height</code>, <code>anchorX</code> and <code>anchorY</code>.</p>
+
+<section class="component">
+<h2>Icon</h2>
+<p class="summary">The package ships an icon in colour and in one colour, as SVG, PNG and exported strings.</p>
+<div class="example" data-demo="icon"></div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>API reference</title>
+</head>
+<body>
+<h1>API reference</h1>
+<p class="lede">Everything <code>@kineticlogic/rus-symbol</code> exports. The options tables are read from the same TypeScript the package ships.</p>
+
+<section class="component" data-options="SymbolOptions">
+<h2>Symbol</h2>
+<p class="summary"><code>new Symbol(code, options?)</code> is one symbol. The API mirrors milsymbol's, so it can stand in for it.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Method</th><th>Returns</th></tr></thead>
+<tbody>
+<tr><td><code>asSVG()</code></td><td>SVG markup</td></tr>
+<tr><td><code>asCanvas()</code></td><td>An <code>HTMLCanvasElement</code> (browser)</td></tr>
+<tr><td><code>toDataURL()</code></td><td>A <code>data:image/svg+xml</code> URL</td></tr>
+<tr><td><code>getAnchor()</code></td><td><code>{ x, y }</code>: the unit's position, in pixels from the image's top-left corner</td></tr>
+<tr><td><code>getSize()</code></td><td><code>{ width, height }</code> in pixels</td></tr>
+<tr><td><code>getColor()</code></td><td>The symbol's main colour</td></tr>
+<tr><td><code>getMetadata()</code></td><td><code>{ code, valid, name, nameRu, category, subunit, examples, sources, convention }</code></td></tr>
+<tr><td><code>isValid()</code></td><td>False for a code that is not in the catalog</td></tr>
+<tr><td><code>getOptions()</code>, <code>setOptions(options)</code></td><td>The options, or the symbol with them merged in</td></tr>
+</tbody>
+</table></div>
+</section>
+
+<section class="component" data-options="ConvertOptions">
+<h2>from2525</h2>
+<p class="summary"><code>from2525(sidc, options?)</code> returns <code>{ code, side, exact }</code>, or <code>null</code> when there is no counterpart.</p>
+</section>
+
+<h2>Catalog</h2>
+<p><code>CATALOG</code> lists every symbol. <code>findEntry(code)</code> returns one entry, and <code>parseCode(code)</code> an entry with its subunit. <code>CATEGORIES</code>, <code>SUBUNITS</code> and <code>BRANCHES</code> list the values codes and options take. An entry with a <code>nose</code> takes a subunit, and one with a <code>heading</code> turns.</p>
+
+<h2>Palettes, sources and icons</h2>
+<p><code>PALETTES</code> holds the colours of each mode, <code>SOURCES</code> the documents, and <code>ICON_SVG</code> and <code>ICON_MONO_SVG</code> the icon as strings.</p>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Reading the symbols</title>
+</head>
+<body>
+<h1>Reading the symbols</h1>
+<p class="lede">Russian symbols have no frame. Colour tells the side, shape tells the equipment, and the symbol points where the unit is going.</p>
+
+<h2>Codes</h2>
+<p>A code is <code>modern:&lt;symbol&gt;</code>, then a variant and a subunit where they apply: <code>modern:sp-gun:155:platoon</code>. Case is ignored.</p>
+
+<section class="component">
+<h2>Subunits</h2>
+<p class="summary">A line ahead of a vehicle carries one tick for a platoon, two for a company and three for a battalion.</p>
+<div class="example" data-demo="subunits"></div>
+<p class="notes">A bare vehicle is a single vehicle or its squad. Regiments and above appear as their <a href="#command-post-flags">command post flag</a>.</p>
+</section>
+
+<section class="component" data-options="SymbolOptions:side">
+<h2>Sides</h2>
+<p class="summary">A Russian symbol keeps the red or black it is printed in. An enemy symbol is blue.</p>
+<div class="example" data-demo="sides"></div>
+<p class="notes">Black marks most supporting arms: artillery, air defence, engineers and radars.</p>
+</section>
+
+<section class="component" data-options="SymbolOptions:colorMode color">
+<h2>Colour modes</h2>
+<p class="summary">Dark ink for light maps, light ink for dark ones, or one colour.</p>
+<div class="example" data-demo="colormodes"></div>
+</section>
+
+</body>
+</html>

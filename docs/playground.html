@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playground · rus-symbol</title>
+<meta name="description" content="Russian military map symbols for web maps and displays: every symbol, its code and its source page.">
+<link rel="icon" type="image/png" href="./assets/rus-symbol-64-B-L-vytv.png">
+<link rel="apple-touch-icon" href="./assets/rus-symbol-180-Bkw19Dym.png">
+<script>
+  // Paint the reader's theme before first render: their saved choice, else their system setting.
+  (function () {
+    var t = null
+    try { t = localStorage.getItem('theme') } catch (e) {}
+    if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+    document.documentElement.dataset.theme = t
+  })()
+</script>
+  <script type="module" crossorigin src="./assets/main-CD1iqyn2.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-BI14ojkT.css">
+</head>
+<body>
+<header class="guide-header">
+  <span class="guide-slot" id="header-menu"></span>
+  <a class="guide-brand" href="./index.html"><img src="data:image/png;base64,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" alt="" width="24" height="24">RUS<span>-symbol</span></a>
+  <span class="guide-version">v0.1.0</span>
+  <span class="guide-search" id="header-search"></span>
+  <span class="guide-slot" id="header-view"></span>
+  <nav class="guide-nav" aria-label="Project">
+    <a href="https://github.com/kineticlogic-io/rus-symbol">GitHub</a>
+  </nav>
+  <span class="guide-slot" id="header-actions"></span>
+</header>
+
+<div class="guide-layout">
+  <aside class="guide-rail" id="guide-rail" aria-label="Guide">
+    <nav class="toc" aria-label="Pages"><a class="toc-link" href="./index.html">Overview</a><a class="toc-link" href="./getting-started.html">Getting started</a><a class="toc-link" href="./reading-the-symbols.html">Reading the symbols</a><div class="toc-group">Symbols</div><a class="toc-link" href="./command-posts.html">Command posts</a><a class="toc-link" href="./infantry-and-vehicles.html">Infantry and vehicles</a><a class="toc-link" href="./artillery-and-air-defence.html">Artillery and air defence</a><a class="toc-link" href="./aviation-and-specialists.html">Aviation and specialists</a><a class="toc-link" href="./fortifications.html">Fortifications</a><div class="toc-group">Using symbols</div><a class="toc-link" href="./headings-and-labels.html">Headings and labels</a><a class="toc-link" href="./converter.html">Converter</a><a class="toc-link" href="./playground.html" aria-current="page">Playground</a><a class="toc-link" href="./sources-and-conventions.html">Sources and conventions</a><a class="toc-link" href="./api-reference.html">API reference</a></nav>
+  </aside>
+
+  <main class="guide">
+
+<h1>Playground</h1>
+<p class="lede">Try any code and option, and copy the code that draws it.</p>
+
+<div class="example" data-demo="playground"></div>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-link pager-prev" href="./converter.html"><span>Previous</span><strong>Converter</strong></a><a class="pager-link pager-next" href="./sources-and-conventions.html"><span>Next</span><strong>Sources and conventions</strong></a></nav>
+    <footer class="guide-footer">rus-symbol v0.1.0 · MIT licence, © 2026 kineticlogic.io · Drawn from published sources; not affiliated with or endorsed by any government or armed force.</footer>
+  </main>
+</div>
+</body>
+</html>
