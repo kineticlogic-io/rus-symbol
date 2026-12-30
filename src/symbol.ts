@@ -59,11 +59,16 @@ export interface SymbolMetadata {
 
 interface Palette { readonly red: string; readonly black: string; readonly blue: string }
 
+/* eslint-disable no-restricted-syntax -- map symbol colours carry meaning, so they are the library's own and not theme tokens */
 export const PALETTES: Readonly<Record<ColorMode, Palette>> = {
   dark: { red: '#E3151F', black: '#000000', blue: '#1F3FA6' },
   light: { red: '#FF6B6B', black: '#FFFFFF', blue: '#82AAFF' },
   mono: { red: '#000000', black: '#000000', blue: '#000000' },
 }
+
+/** Under a symbol's ink, for busy maps. */
+const DEFAULT_OUTLINE = '#FFFFFF'
+/* eslint-enable no-restricted-syntax */
 
 const DEFAULT_FONT = 'Arial, Helvetica, sans-serif'
 const TANK_LENGTH = 48
@@ -219,7 +224,7 @@ export class Symbol {
   private passes(): DrawStyle[] {
     const sw = num(this.options.strokeWidth, 2)
     const ow = num(this.options.outlineWidth, 0)
-    const outline = attr(this.options.outlineColor ?? '#FFFFFF')
+    const outline = attr(this.options.outlineColor ?? DEFAULT_OUTLINE)
     const main: DrawStyle = { color: (ink) => this.inkColor(ink), strokeWidth: sw }
     return ow > 0 ? [{ color: () => outline, strokeWidth: sw + 2 * ow, outline: true }, main] : [main]
   }

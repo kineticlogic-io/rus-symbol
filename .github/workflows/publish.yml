@@ -37,6 +37,9 @@ jobs:
         run: npm install -g npm@latest
       - if: steps.version.outputs.publish == 'true'
         run: npm ci
+      # Supply-chain scan: every installed package's registry signature and provenance attestation.
+      - if: steps.version.outputs.publish == 'true'
+        run: npm audit signatures
       - if: steps.version.outputs.publish == 'true'
         run: npm run check
       - if: steps.version.outputs.publish == 'true'
@@ -47,6 +50,13 @@ jobs:
             *-*) npm publish --access public --tag next ;;
             *) npm publish --access public ;;
           esac
+      - name: SBOMs
+        if: steps.version.outputs.publish == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          npm sbom --sbom-format cyclonedx > "rus-symbol-$VERSION.cdx.json"
+          npm sbom --sbom-format spdx > "rus-symbol-$VERSION.spdx.json"
       - name: Tag and GitHub release
         if: steps.version.outputs.publish == 'true'
         env:
@@ -54,7 +64,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           prerelease=$(case "$VERSION" in *-*) echo --prerelease ;; esac)
-          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes $prerelease
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes $prerelease "rus-symbol-$VERSION.cdx.json" "rus-symbol-$VERSION.spdx.json"
       - name: npm lists the new version
         if: steps.version.outputs.publish == 'true'
         env:

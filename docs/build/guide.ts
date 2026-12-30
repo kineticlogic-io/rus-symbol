@@ -18,7 +18,7 @@ const SOURCE_NAMES_MODULE = 'virtual:demo-source-names'
 const DEFAULT_DESCRIPTION = 'Russian military map symbols for web maps and displays: every symbol, its code and its source page.'
 
 /** The page that lists each category's symbols. */
-export const CATEGORY_PAGE: Record<Category, string> = {
+const CATEGORY_PAGE: Record<Category, string> = {
   'command-post': 'command-posts.html',
   infantry: 'infantry-and-vehicles.html',
   vehicle: 'infantry-and-vehicles.html',
@@ -30,7 +30,7 @@ export const CATEGORY_PAGE: Record<Category, string> = {
 }
 
 /** One search entry: a section of a page, or a symbol on its category's page. */
-export interface GuideSection {
+interface GuideSection {
   page: string
   pageTitle: string
   id: string
@@ -56,7 +56,7 @@ const codeSpans = (escaped: string) => escaped.replace(/`([^`]+)`/g, '<code>$1</
 const slugOf = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/ /g, '-')
 
 /** A symbol's anchor on its category's page: `modern:sp-gun:155` → `modern-sp-gun-155`. */
-export const symbolAnchor = (code: string) => code.replace(/:/g, '-')
+const symbolAnchor = (code: string) => code.replace(/:/g, '-')
 
 const H2 = /<h2>([\s\S]*?)<\/h2>/g
 const SINCE = /<span class="since">[\s\S]*?<\/span>/g

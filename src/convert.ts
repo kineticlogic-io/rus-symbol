@@ -3,8 +3,12 @@
  * symbology. It covers land units and land equipment that have a Russian counterpart in the
  * catalog; everything else converts to `null`.
  *
- * Sources: MIL-STD-2525D numeric codes (standard identity, symbol set, HQ indicator, echelon,
- * entity) and MIL-STD-2525C letter codes (identity, function ID, HQ and echelon positions).
+ * - MIL-STD-2525D, Joint Military Symbology, 10 June 2014: standard identity, symbol set, HQ
+ *   indicator, echelon and entity of the numeric code.
+ *   https://www.jcs.mil/Portals/36/Documents/Doctrine/Other_Pubs/ms_2525d.pdf
+ * - MIL-STD-2525C, Common Warfighting Symbology, 17 November 2008: identity, function ID, HQ and
+ *   echelon positions of the letter code.
+ *   https://www.jcs.mil/Portals/36/Documents/Doctrine/Other_Pubs/ms_2525c.pdf
  */
 
 import { parseCode, type Subunit } from './catalog'

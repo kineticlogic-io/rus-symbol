@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState, type ComponentType } from 'react'
 import { TbBrandGithub, TbCopy } from 'react-icons/tb'
 import { Button, TabPanel, Tabs, useToast } from '@kineticlogic/staresdk'
 import sourceNames from 'virtual:demo-source-names'
+import { log } from './lib/log'
 
 const REPO_BLOB = 'https://github.com/kineticlogic-io/rus-symbol/blob/main/'
 
@@ -32,7 +33,7 @@ function useDemoSource(name: string, wanted: boolean) {
     loadSources().then(
       all => { if (live) setSource(all[name]) },
       (err: unknown) => {
-        console.error(`Could not load the source of the "${name}" example`, err)
+        log.error(`Could not load the source of the "${name}" example`, err)
         if (live) setFailed(true)
       },
     )

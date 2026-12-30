@@ -18,7 +18,7 @@ export const SOURCES = {
     authors: 'U.S. Department of Defense',
     publisher: 'U.S. Department of Defense',
     date: '10 June 2014',
-    note: 'The numeric symbol identification code read by `from2525`.',
+    note: 'The numeric symbol identification code read by `from2525`. https://www.jcs.mil/Portals/36/Documents/Doctrine/Other_Pubs/ms_2525d.pdf',
   },
   'mil-std-2525c': {
     short: 'MIL-STD-2525C',
@@ -26,7 +26,7 @@ export const SOURCES = {
     authors: 'U.S. Department of Defense',
     publisher: 'U.S. Department of Defense',
     date: '17 November 2008',
-    note: 'The letter symbol identification code read by `from2525`.',
+    note: 'The letter symbol identification code read by `from2525`. https://www.jcs.mil/Portals/36/Documents/Doctrine/Other_Pubs/ms_2525c.pdf',
   },
 } as const
 

@@ -5,10 +5,12 @@
  * (`npm run icons` regenerates them).
  */
 
+/* eslint-disable no-restricted-syntax -- the icon is artwork with fixed colours */
 const OLIVE_TOP = '#4B5A32'
 const OLIVE = '#2B361D'
 const PAPER = '#F3F0DF'
 const RED = '#E0262E'
+/* eslint-enable no-restricted-syntax */
 
 /** Five-pointed star centred at (cx, cy). */
 const star = (cx: number, cy: number, r: number): string => Array.from({ length: 10 }, (_, i) => {

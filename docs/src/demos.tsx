@@ -2,7 +2,7 @@
 // checkout's own `src/`, so the guide always shows what the library ships. The Code tab shows each
 // example's function with the data and helpers it uses.
 import { Fragment, useEffect, useMemo, useState, type ComponentType } from 'react'
-import { Button, DataTable, Input, Label, SegmentedControl, Slider, useTheme, type DataTableColumn } from '@kineticlogic/staresdk'
+import { Button, DataTable, Input, Label, SegmentedControl, Slider, type DataTableColumn } from '@kineticlogic/staresdk'
 import { MapView } from '@kineticlogic/staresdk/map-view'
 import type { StyleSpecification } from 'maplibre-gl'
 import {
@@ -10,39 +10,34 @@ import {
   type Branch, type CatalogEntry, type Category, type ColorMode, type ConvertOptions, type SymbolOptions,
 } from '../../src/index'
 import iconUrl from '../../assets/icon/rus-symbol-128.png'
-import { useSymbolStyle } from './army'
+import { log } from './lib/log'
 import { MonoIcon } from './MonoIcon'
-import { PLOT_EXTENT, plotStyle, type PlotColours } from './plot'
+import { PLOT_EXTENT, plotStyle } from './plot'
 import { Playground } from './playground'
 import { useSelectSymbol } from './select'
 import { Sym } from './Sym'
+import { useSymbolStyle } from './symbolStyle'
 
 // ---------------------------------------------------------------- Overview
 
-const SHEET: Record<'dark' | 'light', PlotColours> = {
-  dark: { paper: '#1A2014', grid: '#2A3320', wood: '#26351D', water: '#31586B', road: '#5C5138', contour: '#4A4128', ink: '#A8A68C' },
-  light: { paper: '#F8F5E8', grid: '#E2DEC8', wood: '#CFE0B4', water: '#8FBFD6', road: '#D9A866', contour: '#D8BE94', ink: '#3A3A30' },
-}
-
-/** The battle map on a stareSDK MapView. The style is rebuilt when the theme or colours change. */
+/** The battle map on a stareSDK MapView. The style is rebuilt when the symbol colours change. */
 function BattleMap() {
   const symbolStyle = useSymbolStyle()
-  const { theme } = useTheme()
-  const key = `${theme}-${JSON.stringify(symbolStyle)}`
-  // Kept with its key: MapView reads its style once, so it must never mount on the last theme's.
+  const key = JSON.stringify(symbolStyle)
+  // Kept with its key: MapView reads its style once, so it must never mount on the last one's.
   const [sheet, setSheet] = useState<{ key: string; basemap: StyleSpecification } | null>(null)
   const [failed, setFailed] = useState(false)
   useEffect(() => {
     let live = true
-    plotStyle(symbolStyle, SHEET[theme]).then(
+    plotStyle(symbolStyle).then(
       (basemap) => { if (live) setSheet({ key, basemap }) },
       (err: unknown) => {
-        console.error('Could not draw the battle map', err)
+        log.error('Could not draw the battle map', err)
         if (live) setFailed(true)
       },
     )
     return () => { live = false }
-  }, [key, symbolStyle, theme])
+  }, [key, symbolStyle])
   if (failed) return <p className="demo-status">The map could not be drawn. Reload the page to try again.</p>
   if (sheet?.key !== key) return <div className="plot-placeholder" />
   return (
@@ -66,10 +61,12 @@ function FirstSymbol() {
   const size = symbol.getSize()
   return (
     <div className="row row--spread">
-      <span className="stage-symbol">
-        <span className="sym" dangerouslySetInnerHTML={{ __html: symbol.asSVG() }} />
-        <span className="anchor" style={{ left: anchor.x, top: anchor.y }} title="getAnchor()" />
-      </span>
+      <div className="stage">
+        <span className="stage-symbol">
+          <span className="sym" dangerouslySetInnerHTML={{ __html: symbol.asSVG() }} />
+          <span className="anchor" style={{ left: anchor.x, top: anchor.y }} title="getAnchor()" />
+        </span>
+      </div>
       <dl className="facts">
         <dt>getAnchor()</dt><dd><code>{`{ x: ${anchor.x.toFixed(1)}, y: ${anchor.y.toFixed(1)} }`}</code></dd>
         <dt>getSize()</dt><dd><code>{`{ width: ${size.width.toFixed(1)}, height: ${size.height.toFixed(1)} }`}</code></dd>
@@ -160,7 +157,7 @@ function ColorModes() {
   return (
     <div className="modes">
       {MODES.map((mode) => (
-        <div key={mode} className="mode" style={{ background: SHEET[mode === 'light' ? 'dark' : 'light'].paper, color: PALETTES[mode].black }}>
+        <div key={mode} className="mode" style={{ background: mode === 'light' ? 'var(--map-night)' : 'var(--map-paper)', color: PALETTES[mode].black }}>
           <code style={{ color: 'inherit' }}>{`colorMode: '${mode}'`}</code>
           <div className="row">
             {SWATCHES.map((v) => (
@@ -228,7 +225,7 @@ function Outline() {
     <div className="busy">
       <Variants variants={[
         { code: 'modern:tank:company', caption: 'none' },
-        { code: 'modern:tank:company', options: { outlineWidth: 3, outlineColor: '#F8F5E8' }, caption: 'outlineWidth: 3' },
+        { code: 'modern:tank:company', options: { outlineWidth: 3 }, caption: 'outlineWidth: 3' },
       ]} />
     </div>
   )

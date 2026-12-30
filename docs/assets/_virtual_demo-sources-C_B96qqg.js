@@ -1,33 +1,27 @@
 const e={battlemap:{code:`import { useEffect, useState } from 'react'
-import { useTheme } from '@kineticlogic/staresdk'
 import { MapView } from '@kineticlogic/staresdk/map-view'
 import { type StyleSpecification } from 'maplibre-gl'
-import { useSymbolStyle } from './army'
-import { PLOT_EXTENT, plotStyle, type PlotColours } from './plot'
-
-const SHEET: Record<'dark' | 'light', PlotColours> = {
-  dark: { paper: '#1A2014', grid: '#2A3320', wood: '#26351D', water: '#31586B', road: '#5C5138', contour: '#4A4128', ink: '#A8A68C' },
-  light: { paper: '#F8F5E8', grid: '#E2DEC8', wood: '#CFE0B4', water: '#8FBFD6', road: '#D9A866', contour: '#D8BE94', ink: '#3A3A30' },
-}
+import { log } from './lib/log'
+import { PLOT_EXTENT, plotStyle } from './plot'
+import { useSymbolStyle } from './symbolStyle'
 
 function BattleMap() {
   const symbolStyle = useSymbolStyle()
-  const { theme } = useTheme()
-  const key = \`\${theme}-\${JSON.stringify(symbolStyle)}\`
-  // Kept with its key: MapView reads its style once, so it must never mount on the last theme's.
+  const key = JSON.stringify(symbolStyle)
+  // Kept with its key: MapView reads its style once, so it must never mount on the last one's.
   const [sheet, setSheet] = useState<{ key: string; basemap: StyleSpecification } | null>(null)
   const [failed, setFailed] = useState(false)
   useEffect(() => {
     let live = true
-    plotStyle(symbolStyle, SHEET[theme]).then(
+    plotStyle(symbolStyle).then(
       (basemap) => { if (live) setSheet({ key, basemap }) },
       (err: unknown) => {
-        console.error('Could not draw the battle map', err)
+        log.error('Could not draw the battle map', err)
         if (live) setFailed(true)
       },
     )
     return () => { live = false }
-  }, [key, symbolStyle, theme])
+  }, [key, symbolStyle])
   if (failed) return <p className="demo-status">The map could not be drawn. Reload the page to try again.</p>
   if (sheet?.key !== key) return <div className="plot-placeholder" />
   return (
@@ -41,9 +35,9 @@ function BattleMap() {
     />
   )
 }
-`,file:"docs/src/demos.tsx",lines:[28,58]},firstsymbol:{code:`import { useMemo } from 'react'
+`,file:"docs/src/demos.tsx",lines:[24,53]},firstsymbol:{code:`import { useMemo } from 'react'
 import { Symbol } from '@kineticlogic/rus-symbol'
-import { useSymbolStyle } from './army'
+import { useSymbolStyle } from './symbolStyle'
 
 function FirstSymbol() {
   const style = useSymbolStyle()
@@ -52,10 +46,12 @@ function FirstSymbol() {
   const size = symbol.getSize()
   return (
     <div className="row row--spread">
-      <span className="stage-symbol">
-        <span className="sym" dangerouslySetInnerHTML={{ __html: symbol.asSVG() }} />
-        <span className="anchor" style={{ left: anchor.x, top: anchor.y }} title="getAnchor()" />
-      </span>
+      <div className="stage">
+        <span className="stage-symbol">
+          <span className="sym" dangerouslySetInnerHTML={{ __html: symbol.asSVG() }} />
+          <span className="anchor" style={{ left: anchor.x, top: anchor.y }} title="getAnchor()" />
+        </span>
+      </div>
       <dl className="facts">
         <dt>getAnchor()</dt><dd><code>{\`{ x: \${anchor.x.toFixed(1)}, y: \${anchor.y.toFixed(1)} }\`}</code></dd>
         <dt>getSize()</dt><dd><code>{\`{ width: \${size.width.toFixed(1)}, height: \${size.height.toFixed(1)} }\`}</code></dd>
@@ -65,7 +61,7 @@ function FirstSymbol() {
     </div>
   )
 }
-`,file:"docs/src/demos.tsx",lines:[62,81]},icon:{code:`import { Button } from '@kineticlogic/staresdk'
+`,file:"docs/src/demos.tsx",lines:[57,78]},icon:{code:`import { Button } from '@kineticlogic/staresdk'
 import iconUrl from '../../assets/icon/rus-symbol-128.png'
 import { MonoIcon } from './MonoIcon'
 
@@ -78,7 +74,7 @@ function IconDemo() {
     </div>
   )
 }
-`,file:"docs/src/demos.tsx",lines:[83,91]},commandposts:{code:`import { Fragment } from 'react'
+`,file:"docs/src/demos.tsx",lines:[80,88]},commandposts:{code:`import { Fragment } from 'react'
 import { CATALOG, type CatalogEntry, type Category } from '@kineticlogic/rus-symbol'
 import { useSelectSymbol } from './select'
 import { Sym } from './Sym'
@@ -99,7 +95,7 @@ function SymbolGrid({ category }: { category: Category }) {
 }
 
 function CommandPosts() { return <SymbolGrid category="command-post" /> }
-`,file:"docs/src/demos.tsx",lines:[111,111]},infantry:{code:`import { Fragment } from 'react'
+`,file:"docs/src/demos.tsx",lines:[108,108]},infantry:{code:`import { Fragment } from 'react'
 import { CATALOG, type CatalogEntry, type Category } from '@kineticlogic/rus-symbol'
 import { useSelectSymbol } from './select'
 import { Sym } from './Sym'
@@ -120,7 +116,7 @@ function SymbolGrid({ category }: { category: Category }) {
 }
 
 function Infantry() { return <SymbolGrid category="infantry" /> }
-`,file:"docs/src/demos.tsx",lines:[112,112]},vehicles:{code:`import { Fragment } from 'react'
+`,file:"docs/src/demos.tsx",lines:[109,109]},vehicles:{code:`import { Fragment } from 'react'
 import { CATALOG, type CatalogEntry, type Category } from '@kineticlogic/rus-symbol'
 import { useSelectSymbol } from './select'
 import { Sym } from './Sym'
@@ -141,7 +137,7 @@ function SymbolGrid({ category }: { category: Category }) {
 }
 
 function Vehicles() { return <SymbolGrid category="vehicle" /> }
-`,file:"docs/src/demos.tsx",lines:[113,113]},artillery:{code:`import { Fragment } from 'react'
+`,file:"docs/src/demos.tsx",lines:[110,110]},artillery:{code:`import { Fragment } from 'react'
 import { CATALOG, type CatalogEntry, type Category } from '@kineticlogic/rus-symbol'
 import { useSelectSymbol } from './select'
 import { Sym } from './Sym'
@@ -162,7 +158,7 @@ function SymbolGrid({ category }: { category: Category }) {
 }
 
 function Artillery() { return <SymbolGrid category="artillery" /> }
-`,file:"docs/src/demos.tsx",lines:[114,114]},airdefence:{code:`import { Fragment } from 'react'
+`,file:"docs/src/demos.tsx",lines:[111,111]},airdefence:{code:`import { Fragment } from 'react'
 import { CATALOG, type CatalogEntry, type Category } from '@kineticlogic/rus-symbol'
 import { useSelectSymbol } from './select'
 import { Sym } from './Sym'
@@ -183,7 +179,7 @@ function SymbolGrid({ category }: { category: Category }) {
 }
 
 function AirDefence() { return <SymbolGrid category="air-defence" /> }
-`,file:"docs/src/demos.tsx",lines:[115,115]},aviation:{code:`import { Fragment } from 'react'
+`,file:"docs/src/demos.tsx",lines:[112,112]},aviation:{code:`import { Fragment } from 'react'
 import { CATALOG, type CatalogEntry, type Category } from '@kineticlogic/rus-symbol'
 import { useSelectSymbol } from './select'
 import { Sym } from './Sym'
@@ -204,7 +200,7 @@ function SymbolGrid({ category }: { category: Category }) {
 }
 
 function Aviation() { return <SymbolGrid category="aviation" /> }
-`,file:"docs/src/demos.tsx",lines:[116,116]},specialists:{code:`import { Fragment } from 'react'
+`,file:"docs/src/demos.tsx",lines:[113,113]},specialists:{code:`import { Fragment } from 'react'
 import { CATALOG, type CatalogEntry, type Category } from '@kineticlogic/rus-symbol'
 import { useSelectSymbol } from './select'
 import { Sym } from './Sym'
@@ -225,7 +221,7 @@ function SymbolGrid({ category }: { category: Category }) {
 }
 
 function Specialists() { return <SymbolGrid category="specialist" /> }
-`,file:"docs/src/demos.tsx",lines:[117,117]},fortifications:{code:`import { Fragment } from 'react'
+`,file:"docs/src/demos.tsx",lines:[114,114]},fortifications:{code:`import { Fragment } from 'react'
 import { CATALOG, type CatalogEntry, type Category } from '@kineticlogic/rus-symbol'
 import { useSelectSymbol } from './select'
 import { Sym } from './Sym'
@@ -246,7 +242,7 @@ function SymbolGrid({ category }: { category: Category }) {
 }
 
 function Fortifications() { return <SymbolGrid category="fortification" /> }
-`,file:"docs/src/demos.tsx",lines:[118,118]},subunits:{code:`import { SUBUNITS, type SymbolOptions } from '@kineticlogic/rus-symbol'
+`,file:"docs/src/demos.tsx",lines:[115,115]},subunits:{code:`import { SUBUNITS, type SymbolOptions } from '@kineticlogic/rus-symbol'
 import { Sym } from './Sym'
 
 interface Variant { code: string; options?: SymbolOptions; caption: string }
@@ -267,7 +263,7 @@ function Variants({ variants, size = 64 }: { variants: Variant[]; size?: number 
 function Subunits() {
   return <Variants variants={['modern:tank', ...SUBUNITS.map((s) => \`modern:tank:\${s}\`)].map((code) => ({ code, caption: code }))} />
 }
-`,file:"docs/src/demos.tsx",lines:[138,140]},sides:{code:`import { type SymbolOptions } from '@kineticlogic/rus-symbol'
+`,file:"docs/src/demos.tsx",lines:[135,137]},sides:{code:`import { type SymbolOptions } from '@kineticlogic/rus-symbol'
 import { Sym } from './Sym'
 
 interface Variant { code: string; options?: SymbolOptions; caption: string }
@@ -294,13 +290,7 @@ function Sides() {
     ]} />
   )
 }
-`,file:"docs/src/demos.tsx",lines:[142,150]},colormodes:{code:`import { PALETTES, Symbol, type ColorMode, type SymbolOptions } from '@kineticlogic/rus-symbol'
-import { type PlotColours } from './plot'
-
-const SHEET: Record<'dark' | 'light', PlotColours> = {
-  dark: { paper: '#1A2014', grid: '#2A3320', wood: '#26351D', water: '#31586B', road: '#5C5138', contour: '#4A4128', ink: '#A8A68C' },
-  light: { paper: '#F8F5E8', grid: '#E2DEC8', wood: '#CFE0B4', water: '#8FBFD6', road: '#D9A866', contour: '#D8BE94', ink: '#3A3A30' },
-}
+`,file:"docs/src/demos.tsx",lines:[139,147]},colormodes:{code:`import { PALETTES, Symbol, type ColorMode, type SymbolOptions } from '@kineticlogic/rus-symbol'
 
 interface Variant { code: string; options?: SymbolOptions; caption: string }
 
@@ -316,7 +306,7 @@ function ColorModes() {
   return (
     <div className="modes">
       {MODES.map((mode) => (
-        <div key={mode} className="mode" style={{ background: SHEET[mode === 'light' ? 'dark' : 'light'].paper, color: PALETTES[mode].black }}>
+        <div key={mode} className="mode" style={{ background: mode === 'light' ? 'var(--map-night)' : 'var(--map-paper)', color: PALETTES[mode].black }}>
           <code style={{ color: 'inherit' }}>{\`colorMode: '\${mode}'\`}</code>
           <div className="row">
             {SWATCHES.map((v) => (
@@ -329,7 +319,7 @@ function ColorModes() {
     </div>
   )
 }
-`,file:"docs/src/demos.tsx",lines:[159,175]},heading:{code:`import { useState } from 'react'
+`,file:"docs/src/demos.tsx",lines:[156,172]},heading:{code:`import { useState } from 'react'
 import { Label, SegmentedControl, Slider } from '@kineticlogic/staresdk'
 import { Sym } from './Sym'
 
@@ -354,7 +344,7 @@ function Heading() {
     </div>
   )
 }
-`,file:"docs/src/demos.tsx",lines:[183,197]},emplacements:{code:`import { type SymbolOptions } from '@kineticlogic/rus-symbol'
+`,file:"docs/src/demos.tsx",lines:[180,194]},emplacements:{code:`import { type SymbolOptions } from '@kineticlogic/rus-symbol'
 import { Sym } from './Sym'
 
 interface Variant { code: string; options?: SymbolOptions; caption: string }
@@ -381,7 +371,7 @@ function Emplacements() {
     ]} />
   )
 }
-`,file:"docs/src/demos.tsx",lines:[199,207]},labels:{code:`import { type SymbolOptions } from '@kineticlogic/rus-symbol'
+`,file:"docs/src/demos.tsx",lines:[196,204]},labels:{code:`import { type SymbolOptions } from '@kineticlogic/rus-symbol'
 import { Sym } from './Sym'
 
 interface Variant { code: string; options?: SymbolOptions; caption: string }
@@ -407,7 +397,7 @@ function Labels() {
     ]} />
   )
 }
-`,file:"docs/src/demos.tsx",lines:[209,216]},branches:{code:`import { BRANCHES, type Branch, type SymbolOptions } from '@kineticlogic/rus-symbol'
+`,file:"docs/src/demos.tsx",lines:[206,213]},branches:{code:`import { BRANCHES, type Branch, type SymbolOptions } from '@kineticlogic/rus-symbol'
 import { Sym } from './Sym'
 
 interface Variant { code: string; options?: SymbolOptions; caption: string }
@@ -432,7 +422,7 @@ function BranchLetters() {
     ))} />
   )
 }
-`,file:"docs/src/demos.tsx",lines:[218,224]},outline:{code:`import { type SymbolOptions } from '@kineticlogic/rus-symbol'
+`,file:"docs/src/demos.tsx",lines:[215,221]},outline:{code:`import { type SymbolOptions } from '@kineticlogic/rus-symbol'
 import { Sym } from './Sym'
 
 interface Variant { code: string; options?: SymbolOptions; caption: string }
@@ -455,12 +445,12 @@ function Outline() {
     <div className="busy">
       <Variants variants={[
         { code: 'modern:tank:company', caption: 'none' },
-        { code: 'modern:tank:company', options: { outlineWidth: 3, outlineColor: '#F8F5E8' }, caption: 'outlineWidth: 3' },
+        { code: 'modern:tank:company', options: { outlineWidth: 3 }, caption: 'outlineWidth: 3' },
       ]} />
     </div>
   )
 }
-`,file:"docs/src/demos.tsx",lines:[226,235]},from2525:{code:`import { useState } from 'react'
+`,file:"docs/src/demos.tsx",lines:[223,232]},from2525:{code:`import { useState } from 'react'
 import { Button, Input, Label, SegmentedControl } from '@kineticlogic/staresdk'
 import { from2525, type ConvertOptions } from '@kineticlogic/rus-symbol'
 import { Sym } from './Sym'
@@ -494,7 +484,7 @@ function From2525() {
     </div>
   )
 }
-`,file:"docs/src/demos.tsx",lines:[242,266]},documents:{code:`import { DataTable, type DataTableColumn } from '@kineticlogic/staresdk'
+`,file:"docs/src/demos.tsx",lines:[239,263]},documents:{code:`import { DataTable, type DataTableColumn } from '@kineticlogic/staresdk'
 import { SOURCES } from '@kineticlogic/rus-symbol'
 
 type Source = (typeof SOURCES)[keyof typeof SOURCES]
@@ -506,7 +496,7 @@ function Documents() {
   ]
   return <DataTable aria-label="Source documents" columns={columns} rows={Object.values(SOURCES)} rowKey={(s) => s.short} />
 }
-`,file:"docs/src/demos.tsx",lines:[272,278]},conventions:{code:`import { DataTable, type DataTableColumn } from '@kineticlogic/staresdk'
+`,file:"docs/src/demos.tsx",lines:[269,275]},conventions:{code:`import { DataTable, type DataTableColumn } from '@kineticlogic/staresdk'
 import { CATALOG, type CatalogEntry } from '@kineticlogic/rus-symbol'
 import { useSelectSymbol } from './select'
 import { Sym } from './Sym'
@@ -520,4 +510,4 @@ function Conventions() {
   ]
   return <DataTable aria-label="Symbols with notes" columns={columns} rows={CATALOG.filter((e) => e.convention)} rowKey={(e) => e.code} onRowClick={(e) => select(e.code)} />
 }
-`,file:"docs/src/demos.tsx",lines:[280,288]}};export{e as default};
+`,file:"docs/src/demos.tsx",lines:[277,285]}};export{e as default};

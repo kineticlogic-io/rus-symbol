@@ -14,7 +14,7 @@ describe('Symbol', () => {
     expect(new Symbol('modern:tank').getColor()).toBe(PALETTES.dark.red)
     expect(new Symbol('modern:gun').getColor()).toBe(PALETTES.dark.black)
     expect(new Symbol('modern:gun', { side: 'enemy' }).getColor()).toBe(PALETTES.dark.blue)
-    expect(new Symbol('modern:tank', { colorMode: 'mono' }).getColor()).toBe('#000000')
+    expect(new Symbol('modern:tank', { colorMode: 'mono' }).getColor()).toBe(PALETTES.mono.red)
     expect(new Symbol('modern:tank', { side: 'enemy', color: 'teal' }).getColor()).toBe('teal')
   })
 

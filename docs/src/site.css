@@ -1,4 +1,4 @@
-/* The guide's chrome, from stareSDK's own guide, on stareSDK tokens with the army values army.ts
+/* The guide's chrome, from stareSDK's own guide, on stareSDK tokens with the values army.css
    sets. Tokens only, no colour literals. */
 
 html { scroll-behavior: smooth; }
@@ -97,7 +97,6 @@ body { min-height: 100vh; }
   display: block; padding: var(--space-lg); background: var(--color-glass-bg);
   border: 1px solid var(--color-glass-border); border-radius: var(--radius-lg);
   color: var(--color-text-primary); text-decoration: none;
-  transition: border-color 0.15s;
 }
 .card:hover { border-color: var(--color-accent); }
 .card strong { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-accent); margin-bottom: var(--space-sm); }
@@ -170,7 +169,6 @@ body { min-height: 100vh; }
 /* Layout helpers for the examples (the components themselves are untouched). */
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
 .stack { display: flex; flex-direction: column; gap: var(--space-md); }
-.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-md); }
 .field { display: flex; flex-direction: column; min-width: 0; }
 .caption { font-size: 11px; color: var(--text-muted); }
 .muted { color: var(--color-text-secondary); }
@@ -179,25 +177,6 @@ body { min-height: 100vh; }
   position: relative; transform: translateZ(0); overflow: hidden;
   border: 1px dashed var(--border-strong); border-radius: var(--radius-md); background: var(--color-bg-primary);
 }
-
-/* Colour swatches */
-.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--space-md); margin: 0.6em 0 1.2em; }
-.swatch { border: 1px solid var(--color-glass-border); border-radius: var(--radius-lg); overflow: hidden; background: var(--color-glass-bg); }
-.swatch-chip { height: 64px; border-bottom: 1px solid var(--color-glass-border); }
-.swatch-chip--split { display: grid; grid-template-columns: 1fr 1fr; }
-.swatch-body { padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.swatch-name { font-family: var(--font-mono); font-size: 12px; color: var(--color-text-primary); word-break: break-all; }
-.swatch-role { font-size: 11px; color: var(--color-text-secondary); line-height: 1.4; }
-.swatch-hex { display: flex; justify-content: space-between; gap: 6px; font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
-.swatch-copy { all: unset; cursor: pointer; }
-.swatch-copy:hover { color: var(--color-accent); }
-.swatch-copy:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: var(--radius-sm); }
-
-.type-row { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--space-md); align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--color-glass-border); }
-.type-row:last-child { border-bottom: none; }
-.scale { display: flex; flex-wrap: wrap; gap: var(--space-lg); align-items: flex-end; }
-.scale-item { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; font-size: 11px; color: var(--color-text-secondary); }
-.scale-item .mono { font-size: 11px; }
 
 .guide-footer { margin-top: var(--space-2xl); padding-top: var(--space-md); font-size: 12px; color: var(--text-muted); }
 
@@ -212,7 +191,6 @@ body { min-height: 100vh; }
   .guide h2 { font-size: 24px; }
   .component { margin-top: var(--space-2xl); padding-top: var(--space-xl); }
   .demo { padding: var(--space-xl) var(--space-md); }
-  .type-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
 
 /* Symbols */
@@ -229,9 +207,6 @@ body { min-height: 100vh; }
 .sym-button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .sym-button code { max-width: 100%; color: var(--color-text-secondary); font-size: 11px; white-space: normal; overflow-wrap: anywhere; text-align: center; }
 .guide .sym-button code { background: none; border: none; padding: 0; }
-.identity { display: inline-flex; flex-direction: column; align-items: flex-start; gap: var(--space-xs); }
-.sym-box { overflow: visible; }
-.sym-box svg { overflow: visible; }
 
 .row--spread { gap: var(--space-2xl); justify-content: center; }
 .row--top { align-items: flex-end; }
@@ -239,11 +214,9 @@ body { min-height: 100vh; }
 .variant { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); }
 .variant figcaption { font-size: 11px; color: var(--color-text-secondary); text-align: center; max-width: 280px; }
 .guide .variant code { background: none; border: none; padding: 0; }
-.history { margin: 0; display: flex; align-items: center; gap: var(--space-lg); }
-.history figcaption { font-size: 13px; color: var(--color-text-secondary); }
 .leader-stage { display: flex; align-items: center; justify-content: center; width: 220px; height: 200px; }
 .controls { width: 340px; max-width: 100%; gap: var(--space-xs); }
-.busy { background: repeating-linear-gradient(45deg, var(--surface-layer-2) 0 8px, var(--color-glass-bg) 8px 16px); border-radius: var(--radius-md); padding: var(--space-lg); }
+.busy { background: repeating-linear-gradient(45deg, var(--map-paper) 0 8px, var(--map-wood) 8px 16px); border-radius: var(--radius-md); padding: var(--space-lg); }
 
 .stage-symbol { position: relative; display: inline-block; line-height: 0; }
 .anchor { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent); transform: translate(-50%, -50%); }
@@ -266,15 +239,14 @@ body { min-height: 100vh; }
 .workspace-row > * { flex: 1 1 360px; min-width: 0; }
 .form { display: flex; flex-direction: column; gap: var(--space-md); }
 .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--space-sm); }
-.toggle-row { display: flex; align-items: center; gap: var(--space-sm); font-size: 12px; }
-.stage { display: flex; align-items: center; justify-content: center; min-height: 240px; background: var(--color-bg-secondary); border: 1px solid var(--color-glass-border); border-radius: var(--radius-md); }
+.stage { display: flex; align-items: center; justify-content: center; min-height: 240px; background: var(--map-paper); border: 1px solid var(--color-glass-border); border-radius: var(--radius-md); }
 .status { font-size: 12px; color: var(--color-text-secondary); min-height: 1.5em; margin: var(--space-sm) 0; }
 
 /* Symbol detail drawer */
 .detail { display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-md); font-family: var(--font-sans); }
 .detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-sm); }
 .detail-head h2 { margin: 0; font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
-.detail-symbol { display: flex; justify-content: center; padding: var(--space-lg) 0; background: var(--color-bg-secondary); border-radius: var(--radius-md); }
+.detail-symbol { display: flex; justify-content: center; padding: var(--space-lg) 0; background: var(--map-paper); border-radius: var(--radius-md); }
 .detail-code { display: flex; align-items: center; gap: var(--space-sm); }
 .detail-badges { display: flex; gap: var(--space-sm); flex-wrap: wrap; }
 .detail-sources { margin: 0; padding-left: var(--space-md); font-size: 12px; color: var(--color-text-secondary); }
@@ -292,3 +264,12 @@ body { min-height: 100vh; }
   .guide-brand { font-size: 15px; letter-spacing: 0.04em; }
   .guide-brand img { width: 20px; height: 20px; }
 }
+
+/* Symbols lie on map paper in both themes, so their colours read the same. */
+.sym { background: var(--map-paper); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-md); }
+.stage .sym, .detail-symbol .sym, .sym-cell .sym, .leader-stage .sym, .mode .sym, .busy .sym { background: none; padding: 0; }
+.sym-cell, .leader-stage { background: var(--map-paper); border-radius: var(--radius-md); }
+.sym-cell { width: 100%; }
+.leader-stage { flex: 0 0 auto; }
+.stage { padding: var(--space-lg); }
+.busy .variant code { color: var(--map-night); }

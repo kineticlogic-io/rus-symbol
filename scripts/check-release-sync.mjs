@@ -32,6 +32,7 @@ function tagCommit(tag) {
   try {
     return run('git', ['rev-parse', `${tag}^{commit}`])
   } catch {
+    // No such tag here: the caller reports the release as untagged.
     return null
   }
 }
