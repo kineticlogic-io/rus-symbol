@@ -6,18 +6,19 @@
 export type Point = readonly [number, number]
 
 /** Which ink a primitive takes when it is not the symbol's own: see `inkColor` in symbol.ts. */
-export type Ink = 'red' | 'black' | 'text'
+export type Ink = 'red' | 'black' | 'text' | 'opponent'
 
 type Shape =
-  | { readonly k: 'line'; readonly x1: number; readonly y1: number; readonly x2: number; readonly y2: number; readonly dash?: boolean }
+  | { readonly k: 'line'; readonly x1: number; readonly y1: number; readonly x2: number; readonly y2: number }
   | { readonly k: 'arc'; readonly cx: number; readonly cy: number; readonly r: number; readonly a0: number; readonly a1: number }
-  | { readonly k: 'circle'; readonly cx: number; readonly cy: number; readonly r: number; readonly dash?: boolean }
+  | { readonly k: 'circle'; readonly cx: number; readonly cy: number; readonly r: number }
   | { readonly k: 'dot'; readonly cx: number; readonly cy: number; readonly r: number }
-  | { readonly k: 'poly'; readonly pts: readonly Point[]; readonly closed: boolean; readonly filled?: boolean; readonly dash?: boolean }
+  | { readonly k: 'poly'; readonly pts: readonly Point[]; readonly closed: boolean; readonly filled?: boolean }
   | { readonly k: 'text'; readonly x: number; readonly y: number; readonly text: string; readonly size: number; readonly anchor: TextAnchor; readonly bold?: boolean; readonly serif?: boolean }
   | { readonly k: 'head'; readonly x: number; readonly y: number; readonly angle: number; readonly len: number }
 
-export type Prim = Shape & { readonly ink?: Ink }
+/** `weight` scales the line width: 0.5 is half as heavy. */
+export type Prim = Shape & { readonly ink?: Ink; readonly weight?: number }
 
 type TextAnchor = 'start' | 'middle' | 'end'
 
@@ -27,13 +28,15 @@ export interface DrawStyle {
   /** Colour of a primitive, by its ink. */
   color: (ink: Ink | undefined) => string
   strokeWidth: number
+  /** Extra width on each side of every line, for an outline pass. */
+  halo: number
   /** Outline pass: filled shapes and text are stroked too, so the outline surrounds them. */
   outline?: boolean
 }
 
-export const line = (x1: number, y1: number, x2: number, y2: number, dash = false): Prim => (dash ? { k: 'line', x1, y1, x2, y2, dash } : { k: 'line', x1, y1, x2, y2 })
+export const line = (x1: number, y1: number, x2: number, y2: number): Prim => ({ k: 'line', x1, y1, x2, y2 })
 export const arc = (cx: number, cy: number, r: number, a0: number, a1: number): Prim => ({ k: 'arc', cx, cy, r, a0, a1 })
-export const circle = (cx: number, cy: number, r: number, dash = false): Prim => (dash ? { k: 'circle', cx, cy, r, dash } : { k: 'circle', cx, cy, r })
+export const circle = (cx: number, cy: number, r: number): Prim => ({ k: 'circle', cx, cy, r })
 export const dot = (cx: number, cy: number, r: number): Prim => ({ k: 'dot', cx, cy, r })
 export const poly = (pts: readonly Point[], closed: boolean, filled = false): Prim => (filled ? { k: 'poly', pts, closed, filled } : { k: 'poly', pts, closed })
 export const text = (x: number, y: number, s: string, size: number, anchor: TextAnchor, bold = true): Prim => ({ k: 'text', x, y, text: s, size, anchor, bold })
@@ -117,19 +120,21 @@ function arcPath(p: Extract<Prim, { k: 'arc' }>): string {
 const ptsPath = (pts: readonly Point[], closed: boolean): string =>
   pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${fmt(x)} ${fmt(y)}`).join(' ') + (closed ? ' Z' : '')
 
+const lineWidth = (p: Prim, s: DrawStyle): number => s.strokeWidth * (p.weight ?? 1) + 2 * s.halo
+
 function svgElement(p: Prim, s: DrawStyle): string {
   const c = s.color(p.ink)
-  const stroke = `fill="none" stroke="${c}"`
+  const weight = p.weight === undefined ? '' : ` stroke-width="${fmt(lineWidth(p, s))}"`
+  const stroke = `fill="none" stroke="${c}"${weight}`
   const solid = `fill="${c}" stroke="${s.outline ? c : 'none'}"`
-  const dash = (on?: boolean) => (on ? ` stroke-dasharray="${fmt(s.strokeWidth * 2)} ${fmt(s.strokeWidth * 1.5)}"` : '')
   switch (p.k) {
-    case 'line': return `<path d="M ${fmt(p.x1)} ${fmt(p.y1)} L ${fmt(p.x2)} ${fmt(p.y2)}" ${stroke}${dash(p.dash)}/>`
+    case 'line': return `<path d="M ${fmt(p.x1)} ${fmt(p.y1)} L ${fmt(p.x2)} ${fmt(p.y2)}" ${stroke}/>`
     case 'arc': return `<path d="${arcPath(p)}" ${stroke}/>`
-    case 'circle': return `<circle cx="${fmt(p.cx)}" cy="${fmt(p.cy)}" r="${fmt(p.r)}" ${stroke}${dash(p.dash)}/>`
+    case 'circle': return `<circle cx="${fmt(p.cx)}" cy="${fmt(p.cy)}" r="${fmt(p.r)}" ${stroke}/>`
     case 'dot': return `<circle cx="${fmt(p.cx)}" cy="${fmt(p.cy)}" r="${fmt(p.r)}" ${solid}/>`
     case 'poly': return p.filled
       ? `<path d="${ptsPath(p.pts, true)}" ${solid}/>`
-      : `<path d="${ptsPath(p.pts, p.closed)}" ${stroke}${dash(p.dash)}/>`
+      : `<path d="${ptsPath(p.pts, p.closed)}" ${stroke}/>`
     case 'head': return `<path d="${ptsPath(headPoints(p), true)}" ${solid}/>`
     case 'text': return `<text x="${fmt(p.x)}" y="${fmt(p.y)}" font-size="${fmt(p.size)}" text-anchor="${p.anchor}"${p.bold ? ' font-weight="bold"' : ''}${p.serif ? ` font-style="italic" font-family="${SERIF}"` : ''} ${solid}>${esc(p.text)}</text>`
   }
@@ -142,13 +147,12 @@ export function toSvgElements(prims: readonly Prim[], style: DrawStyle): string 
 
 /** Draws the primitives on a 2D canvas context already translated and scaled to symbol units. */
 export function drawCanvas(ctx: CanvasRenderingContext2D, prims: readonly Prim[], style: DrawStyle, fontFamily: string): void {
-  ctx.lineWidth = style.strokeWidth
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
   for (const p of prims) {
     ctx.beginPath()
+    ctx.lineWidth = lineWidth(p, style)
     ctx.strokeStyle = ctx.fillStyle = style.color(p.ink)
-    ctx.setLineDash('dash' in p && p.dash ? [style.strokeWidth * 2, style.strokeWidth * 1.5] : [])
     switch (p.k) {
       case 'line': ctx.moveTo(p.x1, p.y1); ctx.lineTo(p.x2, p.y2); ctx.stroke(); break
       case 'arc': ctx.arc(p.cx, p.cy, p.r, p.a0 * RAD, p.a1 * RAD, p.a1 < p.a0); ctx.stroke(); break
@@ -170,7 +174,6 @@ export function drawCanvas(ctx: CanvasRenderingContext2D, prims: readonly Prim[]
         break
     }
   }
-  ctx.setLineDash([])
 }
 
 const turn = ([x, y]: Point, c: number, sn: number): Point => [x * c - y * sn, x * sn + y * c]

@@ -27,6 +27,7 @@ const CATEGORY_PAGE: Record<Category, string> = {
   aviation: 'aviation-and-specialists.html',
   specialist: 'aviation-and-specialists.html',
   fortification: 'fortifications.html',
+  graphic: 'graphics.html',
 }
 
 /** One search entry: a section of a page, or a symbol on its category's page. */

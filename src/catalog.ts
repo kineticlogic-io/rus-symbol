@@ -5,6 +5,7 @@
  */
 
 import { arc, circle, dot, inked, line, poly, type Prim } from './geometry'
+import { graphicEntries, type GraphicEntry } from './graphics'
 import * as g from './glyphs'
 import { page, type Citation } from './sources'
 
@@ -24,6 +25,7 @@ export const CATEGORIES = {
   aviation: 'Aviation',
   specialist: 'Flame, engineer and radar',
   fortification: 'Fortifications',
+  graphic: 'Lines and areas',
 } as const
 export type Category = keyof typeof CATEGORIES
 
@@ -31,7 +33,7 @@ export type Category = keyof typeof CATEGORIES
 export const BRANCHES = { М: 'Motorized rifle', Т: 'Tank', А: 'Artillery', З: 'Air defense', Д: 'Airborne' } as const
 export type Branch = keyof typeof BRANCHES
 
-interface DrawOptions {
+export interface DrawOptions {
   readonly inscription?: string
   readonly branch?: Branch
 }
@@ -40,7 +42,7 @@ export interface CatalogEntry {
   readonly code: string
   readonly name: string
   readonly nameRu: string
-  readonly category: Category
+  readonly category: Exclude<Category, 'graphic'>
   /** The colour the source prints a Russian symbol in: red for combined arms, black for most supporting arms. */
   readonly ink: 'red' | 'black'
   readonly sources: readonly Citation[]
@@ -62,7 +64,7 @@ type Extra = Partial<Pick<CatalogEntry, 'examples' | 'convention' | 'heading' | 
 /** English name, then Russian. */
 type Names = readonly [string, string]
 
-const entry = (category: Category, ink: 'red' | 'black', p: number | readonly number[], code: string, [name, nameRu]: Names, draw: (o: DrawOptions) => Prim[], extra: Extra = {}): CatalogEntry => ({
+const entry = (category: CatalogEntry['category'], ink: 'red' | 'black', p: number | readonly number[], code: string, [name, nameRu]: Names, draw: (o: DrawOptions) => Prim[], extra: Extra = {}): CatalogEntry => ({
   code: `modern:${code}`, name, nameRu, category, ink, sources: (typeof p === 'number' ? [p] : p).map(page), draw, ...extra,
 })
 
@@ -81,7 +83,7 @@ const spGun = (ticks: readonly number[], dashes: readonly [number, number] = [-6
 const spMortar = (size: 0 | 1 | 2): Prim[] => [...g.diamond(), ...g.place(g.mortar(size), 0.5, size === 0 ? 3 : -1)]
 const tall = (): Prim[] => g.upright(g.diamond())
 
-export const CATALOG: readonly CatalogEntry[] = [
+const points: readonly CatalogEntry[] = [
   post('red', 391, 'front', ['Command post of a front, fleet, branch of arms, military district, air force zone or air defense zone', 'Командный пункт фронта, флота, военного округа'], g.pennant, { x: 14, width: 22 }),
   post('red', 391, 'army', ['Command post of an army, air force and air defense army, flotilla or cosmodrome', 'Командный пункт армии, флотилии'], () => g.flag(g.RECT, ...g.armyBars()), { x: 20, width: 34 }),
   post('red', 391, 'corps', ['Command post of a corps, air defense corps, squadron or naval base', 'Командный пункт корпуса, эскадры, военно-морской базы'], () => g.flag(g.RECT, ...g.corpsBars()), { x: 20, width: 28 }),
@@ -191,25 +193,40 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry('fortification', 'black', 401, 'observation-post', ['Observation post', 'Наблюдательный пункт'], () => [poly([[-11, -9.5], [11, -9.5], [11, 9.5], [-11, 9.5]], true), poly([[-11, 9.5], [0, -9.5], [11, 9.5]], false)]),
 ]
 
-const BY_CODE = new Map(CATALOG.map((e) => [e.code, e]))
+export const CATALOG: readonly (CatalogEntry | GraphicEntry)[] = [...points, ...graphicEntries]
 
-export interface ParsedCode {
-  readonly entry: CatalogEntry
+const BY_CODE = new Map(points.map((e) => [e.code, e]))
+
+/** A catalog entry with the subunit its code names, if any. */
+export interface Parsed<T> {
+  readonly entry: T
   readonly subunit: Subunit | null
 }
+export type ParsedCode = Parsed<CatalogEntry>
 
 const isSubunit = (s: string): s is Subunit => (SUBUNITS as readonly string[]).includes(s)
 
-/** Reads a symbol code; `null` when it names nothing the library draws. Case is ignored. */
-export function parseCode(code: string): ParsedCode | null {
+/** Reads a code against a catalog: an exact entry, or an entry that takes a subunit, followed by one. */
+export function readCode<T>(code: string, byCode: ReadonlyMap<string, T>, takesSubunit: (entry: T) => boolean): Parsed<T> | null {
   const c = code.trim().toLowerCase()
-  const exact = BY_CODE.get(c)
+  const exact = byCode.get(c)
   if (exact) return { entry: exact, subunit: null }
   const cut = c.lastIndexOf(':')
   const last = c.slice(cut + 1)
-  const base = BY_CODE.get(c.slice(0, Math.max(0, cut)))
-  return base?.nose !== undefined && isSubunit(last) ? { entry: base, subunit: last } : null
+  const base = byCode.get(c.slice(0, Math.max(0, cut)))
+  return base && takesSubunit(base) && isSubunit(last) ? { entry: base, subunit: last } : null
 }
+
+/** Reads a symbol code; `null` when it names nothing the library draws. Case is ignored. */
+export const parseCode = (code: string): ParsedCode | null => readCode(code, BY_CODE, (e) => e.nose !== undefined)
 
 /** The catalog entry a code draws, ignoring its subunit. */
 export const findEntry = (code: string): CatalogEntry | undefined => parseCode(code)?.entry
+
+const SUBUNIT_RU: Readonly<Record<Subunit, string>> = { platoon: 'взвод', company: 'рота', battalion: 'батальон' }
+
+/** The code and names of an entry, with its subunit. */
+export function named(entry: Pick<CatalogEntry, 'code' | 'name' | 'nameRu'>, unit: Subunit | null): { code: string; name: string; nameRu: string } {
+  if (!unit) return { code: entry.code, name: entry.name, nameRu: entry.nameRu }
+  return { code: `${entry.code}:${unit}`, name: `${entry.name}, ${unit}`, nameRu: `${entry.nameRu}, ${SUBUNIT_RU[unit]}` }
+}

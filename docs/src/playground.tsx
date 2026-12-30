@@ -53,7 +53,7 @@ function OptionsForm({ code, setCode, f, set }: { code: string; setCode: (c: str
   return (
     <div className="form">
       <Field id="p-code" label="Code or 2525 SIDC"><Input id="p-code" value={code} onChange={(e) => setCode(e.target.value)} list="rus-codes" /></Field>
-      <datalist id="rus-codes">{CATALOG.map((e) => <option key={e.code} value={e.code}>{e.name}</option>)}</datalist>
+      <datalist id="rus-codes">{CATALOG.filter(e => e.category !== 'graphic').map((e) => <option key={e.code} value={e.code}>{e.name}</option>)}</datalist>
       <div className="form-row">
         <Field id="p-size" label="Size (px)"><Input id="p-size" type="number" min={12} max={300} value={f.size} onChange={(e) => set({ size: e.target.value })} /></Field>
         <Field id="p-dir" label="Direction (°)"><Input id="p-dir" type="number" min={0} max={359} placeholder="As printed" value={f.direction} onChange={(e) => set({ direction: e.target.value })} /></Field>
