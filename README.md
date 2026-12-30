@@ -13,8 +13,9 @@ new rus.Symbol('modern:ifv:company', { direction: 90, designation: '2 мср' })
 
 ![Symbols drawn by rus-symbol](media/overview.png)
 
-The symbol reference in `docs/` draws every symbol live, with its code, Russian name and source page,
-and has a playground for the options. Run `npm run docs:dev` to read it.
+**[Symbol reference](https://kineticlogic-io.github.io/rus-symbol/)**: every symbol drawn live, with
+its code, Russian name and source page, and a playground for the options. Run `npm run docs:dev` to
+read it locally.
 
 ## Summary
 
