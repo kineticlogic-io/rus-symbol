@@ -11,3 +11,4 @@ limited distribution.
    source does not show.
 4. List it in `SOURCES.md` and `README.md`.
 5. Run `npm run check`, then `npm run docs`, and compare the reference with the page.
+6. If a dependency changed, run `npm run notice`.

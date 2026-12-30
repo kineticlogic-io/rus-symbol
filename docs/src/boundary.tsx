@@ -1,6 +1,7 @@
 /** Keeps one example's failure, such as a map in a browser without WebGL2, to that example. */
 
 import { Component, type ReactNode } from 'react'
+import { log } from './lib/log'
 
 export class ExampleBoundary extends Component<{ name: string; children: ReactNode }, { failed: boolean }> {
   override state = { failed: false }
@@ -10,7 +11,7 @@ export class ExampleBoundary extends Component<{ name: string; children: ReactNo
   }
 
   override componentDidCatch(error: unknown) {
-    console.error(`The "${this.props.name}" example failed`, error)
+    log.error(`The "${this.props.name}" example failed`, error)
   }
 
   override render() {

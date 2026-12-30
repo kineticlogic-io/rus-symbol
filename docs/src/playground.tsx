@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { TbDownload } from 'react-icons/tb'
 import { Button, FieldSelect, Input, Label, MDText, useToast } from '@kineticlogic/staresdk'
 import { CATALOG, SUBUNITS, Symbol, from2525, parseCode, type Emplacement, type Side, type SymbolOptions } from '../../src/index'
-import { useSymbolStyle } from './army'
+import { useSymbolStyle } from './symbolStyle'
 
 interface Form {
   size: string

@@ -165,7 +165,7 @@ export const bunker = (inside: Prim[]): Prim[] => [
 const TOP = -44
 const FLY = TOP + 17
 
-export const staff = (): Prim => line(0, 0, 0, TOP)
+const staff = (): Prim => line(0, 0, 0, TOP)
 export const flag = (pts: readonly Point[], ...inside: Prim[]): Prim[] => [staff(), poly([[0, TOP], ...pts, [0, FLY]], false), ...inside]
 export const RECT: readonly Point[] = [[40, TOP], [40, FLY]]
 export const SWALLOWTAIL: readonly Point[] = [[40, TOP], [30, TOP + 8.5], [40, FLY]]

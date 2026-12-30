@@ -1,5 +1,5 @@
-// Mounts a guide page's live parts. One React root holds the providers (theme, toasts, dock, the
-// army colours and the symbol style), and each example renders through a portal into its
+// Mounts a guide page's live parts. One React root holds the providers (theme, toasts, dock and
+// the symbol style), and each example renders through a portal into its
 // `[data-demo]` slot in the static page, so the page reads fine before the script runs. Adapted
 // from stareSDK's guide.
 import '@kineticlogic/staresdk/styles.css'
@@ -12,8 +12,9 @@ import '@fontsource/pt-mono/cyrillic-400.css'
 import '@fontsource/pt-mono/latin-400.css'
 import '@fontsource/russo-one/cyrillic-400.css'
 import '@fontsource/russo-one/latin-400.css'
+import './army.css'
 import './site.css'
-import { StrictMode, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { StrictMode, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { TbList, TbMoon, TbSun } from 'react-icons/tb'
@@ -24,7 +25,8 @@ import { DEMOS } from './demos'
 import { Detail } from './Detail'
 import { ExampleBoundary } from './boundary'
 import { Example } from './example'
-import { applyArmy, symbolStyle, SymbolStyleContext, type SymbolView } from './army'
+import { log } from './lib/log'
+import { SYMBOL_STYLES, SymbolStyleContext, type SymbolView } from './symbolStyle'
 import { Search } from './search'
 import { SelectSymbolContext } from './select'
 
@@ -32,7 +34,7 @@ setWorkerUrl(maplibreWorkerUrl)
 
 const INITIAL_TITLE = document.title
 
-/** Follows the system setting until the reader picks a theme, and keeps the army colours applied. */
+/** Follows the system setting until the reader picks a theme. */
 function ThemeSwitch() {
   const { theme, setTheme, commitTheme } = useTheme()
   useEffect(() => {
@@ -45,7 +47,6 @@ function ThemeSwitch() {
     query.addEventListener('change', follow)
     return () => query.removeEventListener('change', follow)
   }, [setTheme])
-  useEffect(() => applyArmy(theme), [theme])
   const next = theme === 'dark' ? 'light' : 'dark'
   return (
     <Button variant="ghost" size="xs" icon={theme === 'dark' ? <TbSun /> : <TbMoon />}
@@ -110,10 +111,8 @@ function useHashTarget() {
 }
 
 function Guide() {
-  const { theme } = useTheme()
   const [view, setView] = useState<SymbolView>('colour')
   const [selected, setSelected] = useState<string | null>(null)
-  const style = useMemo(() => symbolStyle(view, theme), [view, theme])
   const close = useCallback(() => setSelected(null), [])
   useScrollSpy()
   useHashTarget()
@@ -132,7 +131,7 @@ function Guide() {
     const name = slot.dataset.demo as string
     const Demo = DEMOS[name]
     if (!Demo) {
-      console.warn(`No example named "${name}"`)
+      log.warn(`No example named "${name}"`)
       continue
     }
     const content = slot.classList.contains('example') ? <Example name={name} Demo={Demo} /> : <Suspense fallback={null}><Demo /></Suspense>
@@ -143,7 +142,7 @@ function Guide() {
   const viewSlot = document.getElementById('header-view')
   const actions = document.getElementById('header-actions')
   return (
-    <SymbolStyleContext.Provider value={style}>
+    <SymbolStyleContext.Provider value={SYMBOL_STYLES[view]}>
       <SelectSymbolContext.Provider value={setSelected}>
         {menu && createPortal(<RailToggle />, menu)}
         {search && createPortal(<Search />, search)}

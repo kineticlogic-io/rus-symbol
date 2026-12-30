@@ -19,15 +19,9 @@ const lonLat = (x: number, y: number): [number, number] => [-30 + x * DEG, (H / 
 /** The camera's extent. */
 export const PLOT_EXTENT: [number, number][] = [lonLat(0.1, 0.1), lonLat(W - 0.1, H - 0.1)]
 
-export interface PlotColours {
-  paper: string
-  grid: string
-  wood: string
-  water: string
-  road: string
-  contour: string
-  ink: string
-}
+/* eslint-disable no-restricted-syntax -- map colours carry meaning, are the same in every theme, and are drawn into an SVG image that cannot read CSS variables */
+const SHEET = { paper: '#F8F5E8', grid: '#E2DEC8', wood: '#CFE0B4', water: '#8FBFD6', road: '#D9A866', contour: '#D8BE94', buildings: '#3A3A30' }
+/* eslint-enable no-restricted-syntax */
 
 type P = readonly [number, number]
 const n = (v: number) => (v * K).toFixed(0)
@@ -54,7 +48,7 @@ const blob = (x: number, y: number, rx: number, ry: number, seed: number): P[] =
 const WOODS = [blob(2.6, 0.9, 1.5, 0.55, 1), blob(6.6, 6.1, 1.5, 0.55, 2), blob(10.6, 0.8, 1.3, 0.5, 4), blob(1, 5.9, 0.8, 0.7, 5)]
 const HILLS: ReadonlyArray<readonly [number, number, number, number, number]> = [[3, 3.6, 1.7, 1.2, 3], [8.3, 1.9, 1.5, 0.75, 6], [11.4, 5.4, 1.2, 0.9, 7]]
 
-function terrain(c: PlotColours): string {
+function terrain(c: typeof SHEET): string {
   const line = (d: string, stroke: string, width: number, extra = '') => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round"${extra}/>`
   let out = `<rect width="${W * K}" height="${H * K}" fill="${c.paper}"/>`
   for (let x = 1; x < W; x++) out += line(`M${n(x)} 0V${H * K}`, c.grid, 1.5)
@@ -64,7 +58,7 @@ function terrain(c: PlotColours): string {
   out += line(curve([[5.1, -0.1], [5.4, 1.2], [5, 2.6], [5.5, 4], [5, 5.4], [5.2, 7.1]]), c.water, 9)
   out += line(curve([[-0.1, 4.6], [2.4, 4.9], [5.25, 4.5], [8, 4.1], [10.4, 3.4], [13.1, 3.1]]), c.road, 7)
   out += line(curve([[10.4, 3.4], [9.8, 5], [9.3, 7.1]]), c.road, 4)
-  for (const [x, y] of [[10.05, 3.65], [10.3, 3.8], [10.65, 3.65], [10.75, 3.05], [10.45, 2.95]] as P[]) out += `<rect x="${n(x)}" y="${n(y)}" width="${n(0.16)}" height="${n(0.1)}" fill="${c.ink}" opacity="0.55"/>`
+  for (const [x, y] of [[10.05, 3.65], [10.3, 3.8], [10.65, 3.65], [10.75, 3.05], [10.45, 2.95]] as P[]) out += `<rect x="${n(x)}" y="${n(y)}" width="${n(0.16)}" height="${n(0.1)}" fill="${c.buildings}" opacity="0.55"/>`
   return out
 }
 
@@ -96,7 +90,7 @@ const ENEMY: Unit[] = [
   { code: 'modern:gun:155', x: 0.8, y: 1.9, direction: 90, emplacement: 'target', designation: '28' },
 ]
 
-function overlaySvg(style: SymbolOptions, c: PlotColours): string {
+function overlaySvg(style: SymbolOptions, c: typeof SHEET): string {
   const draw = (side: 'own' | 'enemy') => ({ code, x, y, ...o }: Unit) => {
     const s = new Symbol(code, { size: 104, outlineWidth: 2.5, outlineColor: c.paper, side, ...o, ...style })
     const a = s.getAnchor()
@@ -135,15 +129,15 @@ async function rasterise(svg: string): Promise<string> {
 }
 
 /** The whole sheet as a MapLibre style, for MapView's `basemap`. */
-export async function plotStyle(style: SymbolOptions, c: PlotColours): Promise<StyleSpecification> {
-  const canvas = await rasterise(overlaySvg(style, c))
+export async function plotStyle(style: SymbolOptions): Promise<StyleSpecification> {
+  const canvas = await rasterise(overlaySvg(style, SHEET))
   const overlay: CanvasSourceSpecification = { type: 'canvas', canvas, animate: false, coordinates: [lonLat(0, 0), lonLat(W, 0), lonLat(W, H), lonLat(0, H)] }
   return {
     version: 8,
     // The style spec's own types leave out canvas sources, which MapLibre adds.
     sources: { overlay: overlay as unknown as StyleSpecification['sources'][string] },
     layers: [
-      { id: 'paper', type: 'background', paint: { 'background-color': c.paper } },
+      { id: 'paper', type: 'background', paint: { 'background-color': SHEET.paper } },
       { id: 'overlay', type: 'raster', source: 'overlay', paint: { 'raster-fade-duration': 0, 'raster-resampling': 'linear' } },
     ],
   }

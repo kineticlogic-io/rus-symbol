@@ -74,14 +74,14 @@ A code is `modern:<symbol>`, with a variant and a subunit where they apply. Case
 
 | Category | Codes after `modern:` |
 |---|---|
-| Command posts | `cp:front`, `cp:army`, `cp:corps`, `cp:division`, `cp:site`, `cp:brigade`, `cp:regiment`, `cp:battalion`, `cp:rocket-base`, `cp:rear-services`, `cp:operational-group`, `cp:nuclear-response`, `base:division`, `base:brigade` |
-| Infantry weapons | `machine-gun:light`, `:company`; `grenade-launcher:handheld`, `:automatic`, `:recoilless`; `flamethrower:light`, `:heavy` |
-| Vehicles | `tank`, `tank:amphibious`, `tank:mine-plow`, `ifv`, `apc`, `recon:brm`, `recon:brdm`, `truck`, `truck:ambulance`, `truck:trailer`, `recovery:heavy`, `:tracked`, `:truck`, `motorcycle` |
-| Artillery and antitank | `gun`, `sp-gun` with `:122`, `:155`, `:over-155`; `gun:nuclear`; `at-gun` with `:85`, `:100`, `:over-100`, `:vehicle`; `atgm:portable`, `:vehicle`; `mlrs`, `mlrs:medium`, `:large`; `mortar`, `mortar:medium`, `:large`; `sp-mortar`, `sp-mortar:large`; `missile:tactical`, `:operational` |
-| Air defence | `aa-gun` with `:small`, `:medium`, `:sp`; `sam` with `:close`, `:short`, `:medium`, `:vehicle`, `:gun-missile` |
-| Aviation | `helicopter` with `:combat`, `:ew`, `:asw`, `:recon`, `:transport`, `:medevac`, `:artillery-spotting`; `uav:short`, `:medium` |
-| Flame, engineer and radar | `flame-vehicle:transport`, `:heavy`; `mine-clearing`; `radar:surveillance`, `:counter-battery`; `artillery-recon` |
-| Fortifications | `position`, `position:tank`, `:apc`, `:mortar`; `shelter:vehicle`; `trench:communications`, `:covered`; `bunker`, `bunker:reinforced`, `:command`; `observation-post` |
+| Command posts | `cp:front`, `cp:army`, `cp:corps`, `cp:division`, `cp:site`, `cp:brigade`, `cp:regiment`, `cp:battalion`, `base:division`, `base:brigade`, `cp:rocket-base`, `cp:rear-services`, `cp:operational-group`, `cp:nuclear-response` |
+| Infantry weapons | `machine-gun:light`, `machine-gun:company`, `grenade-launcher:handheld`, `grenade-launcher:automatic`, `grenade-launcher:recoilless`, `flamethrower:light`, `flamethrower:heavy` |
+| Vehicles | `tank`, `tank:amphibious`, `tank:mine-plow`, `ifv`, `apc`, `recon:brm`, `recon:brdm`, `truck`, `truck:ambulance`, `truck:trailer`, `recovery:heavy`, `recovery:tracked`, `recovery:truck`, `motorcycle` |
+| Artillery and antitank | `gun`, `gun:122`, `gun:155`, `gun:over-155`, `gun:nuclear`, `sp-gun`, `sp-gun:122`, `sp-gun:155`, `sp-gun:over-155`, `at-gun`, `at-gun:85`, `at-gun:100`, `at-gun:over-100`, `at-gun:vehicle`, `atgm:portable`, `atgm:vehicle`, `mlrs`, `mlrs:medium`, `mlrs:large`, `mortar`, `mortar:medium`, `mortar:large`, `sp-mortar`, `sp-mortar:large`, `missile:tactical`, `missile:operational` |
+| Air defence | `aa-gun`, `aa-gun:small`, `aa-gun:medium`, `aa-gun:sp`, `sam`, `sam:close`, `sam:short`, `sam:medium`, `sam:vehicle`, `sam:gun-missile` |
+| Aviation | `helicopter`, `helicopter:combat`, `helicopter:ew`, `helicopter:asw`, `helicopter:recon`, `helicopter:transport`, `helicopter:medevac`, `helicopter:artillery-spotting`, `uav:short`, `uav:medium` |
+| Flame, engineer and radar | `flame-vehicle:transport`, `flame-vehicle:heavy`, `mine-clearing`, `radar:surveillance`, `radar:counter-battery`, `artillery-recon` |
+| Fortifications | `position`, `position:tank`, `position:apc`, `position:mortar`, `shelter:vehicle`, `trench:communications`, `trench:covered`, `bunker`, `bunker:reinforced`, `bunker:command`, `observation-post` |
 
 Add `:platoon`, `:company` or `:battalion` to a vehicle: `modern:tank:company`,
 `modern:sp-gun:155:platoon`. `CATALOG` lists every symbol, and an entry with a `nose` takes a subunit.
@@ -139,16 +139,18 @@ choice the library makes where the source is silent.
 
 ```sh
 npm install
-npm run check     # typecheck, lint, tests and build
+npm run check     # licences, typecheck, lint, tests and build
+npm run check:generated  # fails when the committed site is out of date
 npm run docs      # rebuilds the symbol reference in docs/
 npm run docs:dev  # the symbol reference with live reload
 npm run icons     # regenerates assets/icon/ (needs rsvg-convert)
 ```
 
 The reference is built with [stareSDK](https://github.com/kineticlogic-io/stareSDK) components in an
-army palette (`docs/src/army.ts`); its source is `docs/src/`.
+army palette (`docs/src/army.css`); its source is `docs/src/`.
 
-Publishing to npm is started by hand (the `publish` workflow), never by a merge.
+Project rules are in [CLAUDE.md](CLAUDE.md) and [docs/CONVENTIONS.md](docs/CONVENTIONS.md), and releases
+in [docs/RELEASE.md](docs/RELEASE.md). Third-party licences are in [NOTICE](NOTICE).
 
 To add a symbol, see [CONTRIBUTING.md](CONTRIBUTING.md).
 

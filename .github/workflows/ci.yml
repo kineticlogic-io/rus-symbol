@@ -14,6 +14,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
+      # Supply-chain scan: every installed package's registry signature and provenance attestation.
+      - run: npm audit signatures
       - run: npm run check
-      - name: Symbol reference builds
-        run: npm run docs
+      - run: npm run check:generated
