@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- The package homepage is the symbol reference at https://kineticlogic-io.github.io/rus-symbol/, and the README links to it.
+
 ## 0.1.0
 
 First version: 98 modern point symbols from *The Russian Way of War*, with subunits, sides, headings,
