@@ -1,6 +1,6 @@
 {
   "name": "@kineticlogic/rus-symbol",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Russian military map symbols as SVG and Canvas, drawn from published sources. A milsymbol-style API for Russian tactical symbology.",
   "license": "MIT",
   "author": "kineticlogic.io <admin@kineticlogic.io>",
