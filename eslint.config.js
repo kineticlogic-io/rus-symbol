@@ -5,7 +5,7 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import { RAW_COLOR_LITERAL_SELECTORS } from '@kineticlogic/staresdk/eslint/colorLiteralGate.js'
 
-// The Kinetic Logic base config (engineering-standards/template/config/typescript) plus stareSDK's
+// The base TypeScript and React config plus stareSDK's
 // raw-colour-literal gate, over the library, the symbol reference and the tests. A genuine exception
 // is one site with its reason, never a wider `files`/`ignores` list.
 
