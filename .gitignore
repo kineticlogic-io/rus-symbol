@@ -1,3 +1,8 @@
 node_modules
 dist
 docs/*.png
+
+# Local files
+CLAUDE.md
+CLAUDE.local.md
+.claude/

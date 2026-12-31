@@ -57,7 +57,7 @@ Symbols that go beyond or correct the source carry a `convention` note:
 
 ## Lines and areas
 
-The [graphic code table](README.md#graphic-codes) gives the page for each drawing. These are
+The [graphic code table](https://github.com/kineticlogic-io/rus-symbol/blob/main/docs/CODES.md#graphic-codes) gives the page for each drawing. These are
 library conventions for interpreting the five plates. Russian translations, variant names and
 screen dimensions are editorial. There are no ground distances or time intervals implied.
 
