@@ -6,6 +6,7 @@ import { Fragment, useEffect, useMemo, useState, type ComponentType } from 'reac
 import { Button, DataTable, Input, Label, SegmentedControl, Slider, type DataTableColumn } from '@kineticlogic/staresdk'
 import { MapView } from '@kineticlogic/staresdk/map-view'
 import type { StyleSpecification } from 'maplibre-gl'
+import { TbArrowRight } from 'react-icons/tb'
 import {
   BRANCHES, CATALOG, PALETTES, SOURCES, SUBUNITS, Symbol, from2525,
   type Branch, type CatalogEntry, type Category, type ColorMode, type ConvertOptions, type SymbolOptions,
@@ -17,6 +18,7 @@ import { PLOT_EXTENT, plotStyle } from './plot'
 import { Playground } from './playground'
 import { useSelectSymbol } from './select'
 import { Sym } from './Sym'
+import { Sym2525 } from './Sym2525'
 import { useSymbolStyle } from './symbolStyle'
 
 // ---------------------------------------------------------------- Overview
@@ -240,7 +242,8 @@ type Perspective = NonNullable<ConvertOptions['perspective']>
 function From2525() {
   const [value, setValue] = useState(SIDC_EXAMPLES[0] ?? '')
   const [perspective, setPerspective] = useState<Perspective>('western')
-  const result = from2525(value, { perspective })
+  const sidc = value.trim().toUpperCase()
+  const result = from2525(sidc, { perspective })
   return (
     <div className="stack">
       <div className="row row--top">
@@ -252,9 +255,15 @@ function From2525() {
           options={[{ value: 'western', label: 'Western feed' }, { value: 'russian', label: 'Russian feed' }]} />
       </div>
       <div className="convert-result" role="status">
-        {result
-          ? <><Sym code={result.code} size={56} options={{ side: result.side }} /><span><code>{result.code}</code><br /><span className="muted">{result.side === 'own' ? 'Russian side' : 'Enemy side'}{result.exact ? '' : ', with some detail lost'}</span></span></>
-          : <span className="muted">{value.trim() ? 'null: no Russian counterpart for this one' : 'Type a code'}</span>}
+        {sidc
+          ? <>
+            <div className="convert-2525"><Sym2525 sidc={sidc} /></div>
+            <TbArrowRight aria-hidden="true" size={20} className="muted" />
+            {result
+              ? <><Sym code={result.code} size={56} options={{ side: result.side }} /><span><code>{result.code}</code><br /><span className="muted">{result.side === 'own' ? 'Russian side' : 'Enemy side'}{result.exact ? '' : ', with some detail lost'}</span></span></>
+              : <span className="muted">null: no Russian counterpart for this one</span>}
+          </>
+          : <span className="muted">Type a code</span>}
       </div>
       <div className="row">
         {SIDC_EXAMPLES.map((i) => <Button key={i} size="sm" variant="secondary" onClick={() => setValue(i)}>{i}</Button>)}
