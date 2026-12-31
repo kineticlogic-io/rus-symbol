@@ -24,5 +24,7 @@ When a rule here and its short form differ, fix both in the same change.
 - **Generated site.** `docs/*.html` and `docs/assets/` are built from `docs/src/` by `npm run docs` and
   committed. Edit the source and rebuild in the same change. `npm run check:generated` rebuilds them and
   fails on a difference; CI runs it on every pull request.
+  GitHub Pages serves `docs/` from `main`. `docs/.nojekyll` makes it serve files whose names start with
+  an underscore, which the build produces.
 - **Licences.** `scripts/licenses.mjs` checks every package in `package-lock.json` against the allowlist
   and checks that `NOTICE` is current. `npm run notice` regenerates it. See ADR 0003.
