@@ -41,11 +41,8 @@ command post.
 
 ## Getting started
 
-The package is not on npm yet. Build it from a checkout, then install that folder in your project:
-
 ```sh
-npm install && npm run build
-npm install /path/to/rus-symbol   # in your own project
+npm install @kineticlogic/rus-symbol
 ```
 
 ```ts
