@@ -312,6 +312,7 @@ in the published package; the symbol reference in docs/ bundles some of them.
 - micromark-util-subtokenize 2.1.0 (MIT)
 - micromark-util-symbol 2.0.1 (MIT)
 - micromark-util-types 2.0.3 (MIT)
+- milsymbol 3.0.7 (MIT)
 - minimatch 11.0.31 (BlueOak-1.0.0)
 - minimatch 3.1.5 (ISC)
 - minimist 1.2.8 (MIT)
