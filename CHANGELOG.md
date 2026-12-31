@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- A shorter README. The full tables of codes and options are in [docs/CODES.md](docs/CODES.md).
+
 ## 0.1.1
 
 - The package homepage is the symbol reference at https://kineticlogic-io.github.io/rus-symbol/, and the README links to it.
