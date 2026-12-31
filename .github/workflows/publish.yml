@@ -1,7 +1,7 @@
 # Publishes package.json's version to npm, then tags the commit v<version> and creates its GitHub
-# release. Runs only when started by hand, because this repository is private: nothing goes to the
-# public registry on a merge. Uses npm trusted publishing (OIDC): on npmjs.com, package settings ->
-# Trusted publishers, this repository and workflow (publish.yml). No token is stored.
+# release. Runs only when started by hand: nothing goes to the public registry on a merge. Uses npm
+# trusted publishing (OIDC): on npmjs.com, package settings -> Trusted publishers, this repository
+# and workflow (publish.yml). No token is stored.
 name: publish
 on:
   workflow_dispatch:

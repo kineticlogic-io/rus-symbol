@@ -1,6 +1,6 @@
 # Releasing rus-symbol
 
-This repository is private, so a release is started by hand. A merge to `main` publishes nothing.
+A release is started by hand. A merge to `main` publishes nothing.
 
 ## Choose the version
 
@@ -19,7 +19,7 @@ anything else the patch. A minor or major version is always released.
 ## After the merge
 
 Start the `publish` workflow from the Actions tab, on `main`. It publishes the version to the public npm
-registry, so start it only once the package is meant to be public. It:
+registry. It:
 
 1. runs the supply-chain scan (`npm audit signatures`) and `npm run check`;
 2. publishes with npm trusted publishing (OIDC), which has to be set up once on npmjs.com;
